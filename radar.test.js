@@ -25,15 +25,33 @@ test('budget math keeps original coin mix out of scope',()=>{
  assert.deepEqual(amounts(75,10000,9000),{target:7500,delta:-1500}); assert.throws(()=>amounts(75,-100,9000));
 });
 const csv=fs.readFileSync(__dirname+'/examples/synthetic-prices.csv','utf8');
-const now=new Date('2025-07-20T01:00:00Z');
-test('200 dated closes yield expected result with no look-ahead',()=>{
- const s=evaluateCSV(csv,now);assert.equal(s.exposure,75);assert.equal(s.above,2);assert.equal(s.valid,5);assert.equal(s.asOf,'2025-07-19');assert.equal(s.stale,false);
- assert.equal(evaluateCSV(csv,new Date('2025-08-01T00:00:00Z')).stale,true);
+const now=new Date('2025-02-14T01:00:00Z');
+test('downloadable sample imports and backtests without any user data',()=>{
+ const s=evaluateCSV(csv,now), out=require('./radar').backtestCSV(csv,now,.001,'SOL');
+ assert.equal(s.asOf,'2025-02-13');assert.equal(s.valid,5);assert.equal(s.stale,false);
+ assert.equal(out.series.length,210);assert.equal(out.series.at(-1).date,'2025-02-13');
+ assert.equal(evaluateCSV(csv,new Date('2025-02-16T00:00:00Z')).stale,true);
 });
-test('reject duplicate rows, future/incomplete day and gapped BTC',()=>{
- assert.throws(()=>evaluateCSV(csv+'2025-07-19,BTC,105\n',now),/Duplicate/);
- assert.throws(()=>evaluateCSV(csv+'2025-07-20,BTC,105\n',now),/completed/);
- assert.throws(()=>evaluateCSV(csv.replace(/^2025-01-02,BTC,100\n/m,''),now),/200 consecutive/);
+test('reject duplicate, incomplete and gapped BTC data',()=>{
+ assert.throws(()=>evaluateCSV(csv+'2025-02-13,BTC,105\n',now),/Duplicate/);
+ assert.throws(()=>evaluateCSV(csv+'2025-02-14,BTC,105\n',now),/completed/);
+ assert.throws(()=>evaluateCSV(csv.replace(/^2025-01-02,BTC,[^\n]+\n/m,''),now),/200 consecutive/);
+});
+test('fixed exposure endpoints equal cash and buy-and-hold',()=>{
+ const {backtestCSV}=require('./radar');
+ const zero=backtestCSV(csv,now,.001,'ETH',0), full=backtestCSV(csv,now,.001,'ETH',100);
+ assert.ok(zero.series.every(r=>r.fixed===1));
+ assert.ok(full.series.every(r=>r.fixed===r.hold));
+ assert.throws(()=>backtestCSV(csv,now,.001,'ETH',101),/0–100/);
+});
+test('fixed exposure is restored at each close and pays trading fees',()=>{
+ const dates=Array.from({length:202},(_,i)=>new Date(Date.UTC(2024,0,i+1)).toISOString().slice(0,10));
+ const src=['date,symbol,close',...dates.map((d,i)=>d+',BTC,'+(i===201?200:100))].join('\n');
+ const {backtestCSV}=require('./radar');
+ assert.equal(backtestCSV(src,now,0,'BTC',70).series.at(-1).fixed,1.7);
+ const fee=backtestCSV(src,now,.001,'BTC',70);
+ assert.ok(fee.series.at(-1).fixed<1.7);
+ assert.ok(Math.abs(fee.series[0].fixed-1/1.0007)<1e-12);
 });
 test('delay: changing the execution-day close cannot change first target allocation',()=>{
  const start=new Date('2025-01-01T00:00:00Z'),day=i=>new Date(+start+i*86400000).toISOString().slice(0,10);

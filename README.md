@@ -2,7 +2,7 @@
 
 **How much of your crypto budget stays invested?**
 
-[Browser demo (open locally)](index.html) · [中文说明](README.zh-CN.md) · [Sample CSV](examples/synthetic-prices.csv)
+**[Run the free browser demo](https://jianweiweng05.github.io/qsx-crypto-risk-planner/#replay)** · [中文在线试用](https://jianweiweng05.github.io/qsx-crypto-risk-planner/zh.html#replay) · [中文说明](README.zh-CN.md) · [Sample CSV](examples/synthetic-prices.csv)
 
 A transparent, open-source exposure calculator for a spot crypto basket. It shows a **50%, 75%, or 100%** model allocation, why it changed, and how far your current holdings are from that amount. No signup, API key, wallet, leverage, or automatic trading. Your files stay in your browser.
 
@@ -25,13 +25,15 @@ The percentages are a simple research baseline, not predictions or a guarantee o
 
 ## Local backtest
 
-Click **Run sample backtest** to select any of 41 synthetic examples and see three curves (200-day + breadth, 200-day only, and selected-asset buy-and-hold). The example is synthetic. Import your own price panel for a like-for-like comparison and optionally export the daily curves. At least 201 consecutive BTC closes are needed; longer samples are more informative. The signal formed on day T first trades at day T+1 close. The three paths start with cash, each executed rebalance pays 10 bp of traded notional, and cash earns zero. The input roster is fixed; it is not a prebuilt point-in-time crypto universe. A separate panel shows the website’s already-public delayed Overlay and hold curves for 149 assets, sampled quarterly and rounded. It deliberately does not compare those different dates to an uploaded CSV. No production positions or member data are embedded.
+Click **Run sample backtest** to select any of 41 synthetic examples and compare four curves: MA200 + breadth, MA200 alone, buy-and-hold, and your chosen fixed exposure. The example is synthetic. Import your own price panel for a like-for-like comparison and optionally export the daily curves. At least 201 consecutive BTC closes are needed; longer samples are more informative. The signal formed on day T first trades at day T+1 close. The four paths start with cash, each executed rebalance pays 10 bp of traded notional, and cash earns zero. The input roster is fixed; it is not a prebuilt point-in-time crypto universe. A separate panel shows the website’s already-public delayed Overlay and hold curves for 149 assets, sampled quarterly and rounded. It deliberately does not compare those different dates to an uploaded CSV. No production positions or member data are embedded.
+
+Fixed exposure rebalances daily at the weight you choose. The default 70% is an illustrative benchmark, not a recommendation or a weight fitted to your results. The separate website-compatible CSV contains the original three tracks.
 
 ## Separate paid products on QuantScopeX
 
-- [Overlay](https://www.quantscopex.com/tools?utm_source=github&utm_medium=referral&utm_campaign=exposure_radar_readme#overlay-subscription): a separate risk model for the total exposure of your existing crypto basket.
-- [BTC/ETH model portfolio](https://www.quantscopex.com/model-portfolios?utm_source=github&utm_medium=referral&utm_campaign=exposure_radar_readme): a separate two-asset portfolio model.
+- [Overlay](https://www.quantscopex.com/tools?utm_source=github&utm_medium=referral&utm_campaign=crypto_risk_planner&utm_content=planner_readme#overlay-subscription): a separate risk model for the total exposure of your existing crypto basket.
+- [BTC/ETH model portfolio](https://www.quantscopex.com/model-portfolios?utm_source=github&utm_medium=referral&utm_campaign=crypto_risk_planner&utm_content=planner_readme): a separate two-asset portfolio model.
 
 Their algorithms, weights, live signals and proprietary history are not part of this repository. The free calculator does not call these products or require a subscription.
 
-[MIT license](LICENSE). Research and education only.
+[MIT license](LICENSE) for the calculator code; third-party market data are not included or relicensed. Research and education only.

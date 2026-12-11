@@ -67,15 +67,16 @@
     const stale = newest>end || now.getTime() - (end+DAY) >= DAY;
     return {...atDay(prices,end), asOf, stale};
   }
-  function backtestCSV(csv, now = new Date(), fee = .001, symbol = 'BTC') {
+  function backtestCSV(csv, now = new Date(), fee = .001, symbol = 'BTC', fixedPct = 70) {
     if (!Number.isFinite(fee) || fee < 0 || fee >= 1) throw Error('Invalid fee');
+    if (!Number.isFinite(fixedPct) || fixedPct < 0 || fixedPct > 100) throw Error('Fixed exposure must be 0–100%');
     const prices=readPanel(csv,now), btc=prices.get('BTC');
     const asset=prices.get(symbol);
     if(!asset)throw Error('Selected asset is not in this CSV');
     const days=[...btc.keys()].sort((a,b)=>a-b);
     if (days.length<201 || days.some((d,i)=>i && d-days[i-1]!==DAY)) throw Error('Backtest needs at least 201 consecutive BTC closes');
     const fresh=()=>({units:0,cash:1,peak:1,mdd:0,nav:1,changes:0});
-    const states={breadth:fresh(),ma:fresh(),hold:fresh()};
+    const states={breadth:fresh(),ma:fresh(),hold:fresh(),fixed:fresh()};
     const first=days.findIndex((d,i)=>i>=200&&asset.has(d));
     if(first<0)throw Error('No selected-asset prices after the BTC signal warm-up');
     const lastAsset=Math.max(...asset.keys());
@@ -84,7 +85,7 @@
     const series=[]; let prior=atDay(prices,days[first-1]);
     for (const day of daysBack) {
       const price=asset.get(day);
-      const w={breadth:prior.exposure/100,ma:prior.trend==='above'?1:.5,hold:1};
+      const w={breadth:prior.exposure/100,ma:prior.trend==='above'?1:.5,hold:1,fixed:fixedPct/100};
       for (const key of Object.keys(states)) {
         const a=states[key], old=a.units*price, nav=old+a.cash, t=w[key];
         // Target risky value x equals target weight times post-fee NAV.
@@ -96,7 +97,7 @@
         if(a.lastWeight!==t)a.changes++;
         a.lastWeight=t;
       }
-      series.push({date:new Date(day).toISOString().slice(0,10),breadth:states.breadth.nav,ma:states.ma.nav,hold:states.hold.nav});
+      series.push({date:new Date(day).toISOString().slice(0,10),breadth:states.breadth.nav,ma:states.ma.nav,hold:states.hold.nav,fixed:states.fixed.nav});
       prior=atDay(prices,day);
     }
     const metrics=Object.fromEntries(Object.entries(states).map(([k,a])=>[k,{total:a.nav-1,mdd:a.mdd,changes:a.changes}]));

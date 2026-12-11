@@ -4,7 +4,14 @@ const nfmt = new Intl.NumberFormat(undefined,{maximumFractionDigits:2});
 const zh = document.documentElement.lang==='zh-CN';
 const L = (en,cn) => zh ? cn : en;
 let view, comparison, activeCSV, activeSynthetic, activeFeed;
-const paths={breadth:['#74e6c2','MA200 + breadth','200 日线＋宽度'],ma:['#92bcff','MA200 only','纯 200 日线'],hold:['#f6c987','Buy & hold','持有']};
+const root='https://www.quantscopex.com';
+function trackedLink(path, slot, asset){
+  const url=new URL(root+(zh?'/zh':'')+path);
+  if(asset)url.searchParams.set('asset',asset);
+  for(const [k,v] of Object.entries({utm_source:'github',utm_medium:'referral',utm_campaign:'crypto_risk_planner',utm_content:slot}))url.searchParams.set(k,v);
+  return url;
+}
+const paths={breadth:['#74e6c2','MA200 + breadth','200 日线＋宽度'],ma:['#92bcff','MA200 only','纯 200 日线'],hold:['#f6c987','Buy & hold','持有'],fixed:['#c8a9ff','Fixed exposure','固定仓位']};
 function chartLabels(svg,min,max,left,right){
   const ns='http://www.w3.org/2000/svg';
   for(const [value,x,y,anchor] of [[max.toFixed(2),14,12,'start'],[min.toFixed(2),14,177,'start'],[left,12,198,'start'],[right,588,198,'end']]){
@@ -20,7 +27,7 @@ function showReplay(data, demo) {
   el('replay').hidden=false;
   const ns='http://www.w3.org/2000/svg', svg=el('curve'), tbody=el('rows');
   svg.replaceChildren();tbody.replaceChildren();
-  const sample=[{hold:1,ma:1,breadth:1},...data.series];
+  const sample=[{hold:1,ma:1,breadth:1,fixed:1},...data.series];
   let min=1,max=1;
   for(const row of sample)for(const id in paths){min=Math.min(min,row[id]);max=Math.max(max,row[id]);}
   const range=Math.max(max-min,.0001);
@@ -29,22 +36,40 @@ function showReplay(data, demo) {
     line.setAttribute('points',sample.map((x,i)=>(10+i*580/(sample.length-1)).toFixed(2)+','+(185-170*(x[id]-min)/range).toFixed(2)).join(' '));
     line.setAttribute('stroke',color);line.setAttribute('fill','none');line.setAttribute('stroke-width','2');svg.append(line);
     const tr=document.createElement('tr'), name=document.createElement('th');
-    name.scope='row';name.dataset.series=id;name.textContent=L(en,cn);tr.append(name);
+    name.scope='row';name.dataset.series=id;name.textContent=L(en,cn)+(id==='fixed'?' '+Number(el('fixedPct').value)+'%':'');tr.append(name);
     for(const v of [data.metrics[id].total,data.metrics[id].mdd]){const td=document.createElement('td');td.textContent=(100*v).toFixed(2)+'%';tr.append(td);}
     tbody.append(tr);
   }
   chartLabels(svg,min,max,start,end);
 }
-function hideReplay(){el('replay').hidden=true;comparison=null;activeCSV=null;}
+function hideReplay(){el('replay').hidden=true;comparison=null;activeCSV=null;setResultLinks('');}
 function options(id, names, initial){
   const select=el(id);select.replaceChildren();
   for(const name of names){const option=document.createElement('option');option.value=name;option.textContent=name;select.append(option);}
   select.value=initial;
 }
+function setResultLinks(symbol){
+  const latest=el('resultOverlay'), dual=el('resultDual');
+  const supported=overlayMap.has(symbol);
+  latest.hidden=!supported;
+  if(supported){
+    const u=trackedLink('/tools','same_coin_result',symbol);u.hash='frozen-evidence';
+    latest.href=u.href;
+    latest.textContent=L('Compare '+symbol+' with paid Overlay →','看 '+symbol+' 的 Overlay 历史对照 →');
+  }else latest.removeAttribute('href');
+  dual.hidden=!['BTC','ETH'].includes(symbol);
+  if(!dual.hidden){
+    const u=trackedLink('/model-portfolios','btc_eth_result');u.hash='delivery-sample';
+    dual.href=u.href;
+  }else dual.removeAttribute('href');
+}
 function updateBacktest(){
   const symbol=el('asset').value;
   try {
-    showReplay(QSX.backtestCSV(activeCSV,new Date(),.001,symbol),activeSynthetic);
+    const fixed=el('fixedPct');
+    if(fixed.value===''||!fixed.checkValidity())throw Error(L('Enter a fixed exposure from 0 to 100%.','请输入 0 到 100 之间的固定仓位。'));
+    showReplay(QSX.backtestCSV(activeCSV,new Date(),.001,symbol,Number(fixed.value)),activeSynthetic);
+    setResultLinks(symbol);
     el('error').textContent='';
     if(overlayMap.has(symbol)){
       el('overlayAsset').value=symbol;updateOverlay();
@@ -54,7 +79,7 @@ function updateBacktest(){
       el('overlayAvailability').hidden=false;
     }
   } catch(e){
-    comparison=null;el('curve').replaceChildren();el('rows').replaceChildren();el('replayNote').textContent=symbol+' · '+L('No comparable data','没有可比数据');el('download').disabled=true;
+    setResultLinks('');comparison=null;el('curve').replaceChildren();el('rows').replaceChildren();el('replayNote').textContent=symbol+' · '+L('No comparable data','没有可比数据');el('download').disabled=true;
     el('error').textContent=L('Backtest not available: ','回测不可用：')+e.message;
   }
 }
@@ -64,6 +89,7 @@ function loadBacktest(csv, synthetic, feed){
   updateBacktest();
 }
 el('asset').addEventListener('change',updateBacktest);
+el('fixedPct').addEventListener('change',()=>{if(activeCSV)updateBacktest();});
 const overlayMap=new Map(overlayPublic.assets.map(x=>[x.asset,x]));
 const preferred=['BTC','ETH','SOL','BNB','XRP','DOGE','ADA','TRX','ZEC'];
 options('overlayAsset',[...preferred.filter(x=>overlayMap.has(x)), ...[...overlayMap.keys()].filter(x=>!preferred.includes(x)).sort()],'BTC');
@@ -71,8 +97,7 @@ const overlayNames=[[L('Overlay','Overlay 仓位风控'),'#74e6c2',2,3],[L('Buy 
 function updateOverlay(){
   const a=overlayMap.get(el('overlayAsset').value);
   if(!a)return;
-  const source='https://www.quantscopex.com'+(zh?'/zh':'')+'/tools';
-  const url=new URL(source);url.searchParams.set('asset',a.asset);url.searchParams.set('utm_source','github');url.searchParams.set('utm_medium','referral');url.searchParams.set('utm_campaign','exposure_radar_readme');url.hash='frozen-evidence';
+  const url=trackedLink('/tools','public_archive_panel',a.asset);url.hash='frozen-evidence';
   const latest=el('overlayLink'), archive=el('overlayArchive');
   latest.hidden=!/^[A-Z0-9]{1,20}$/.test(a.asset);
   latest.href=url.href;
@@ -100,7 +125,7 @@ el('overlayAsset').addEventListener('change',updateOverlay);
 updateOverlay();
 el('download').addEventListener('click',()=>{
   if(!comparison)return;
-  const csv=['date,ma200_breadth,ma200_only,buy_and_hold',...comparison.series.map(r=>[r.date,r.breadth,r.ma,r.hold].join(','))].join('\n');
+  const csv=['date,ma200_breadth,ma200_only,asset_hold',...comparison.series.map(r=>[r.date,r.breadth,r.ma,r.hold].join(','))].join('\n');
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'})), a=document.createElement('a');
   a.href=url;a.download='qsx-crypto-risk-planner.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
@@ -165,3 +190,4 @@ el('csv').addEventListener('change',async()=>{
 });
 demo();
 loadBacktest(sampleCloses(),true);
+if(location.hash==='#replay')requestAnimationFrame(()=>el('replay').scrollIntoView());

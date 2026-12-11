@@ -2,7 +2,7 @@
 
 **今天，币圈仓位该留几成？**
 
-[中文版计算器（本地打开）](zh.html) · [English](README.md) · [示例 CSV](examples/synthetic-prices.csv)
+**[在线试用中文版](https://jianweiweng05.github.io/qsx-crypto-risk-planner/zh.html#replay)** · [English demo](https://jianweiweng05.github.io/qsx-crypto-risk-planner/#replay) · [English](README.md) · [示例 CSV](examples/synthetic-prices.csv)
 
 输入你自己划给币圈的预算，以及目前已投的金额，工具给出 **50% / 75% / 100%** 的模型仓位、原因和金额差。不领单、不换币、不绑钱包，也不上传文件。例：预算 10,000、当前持有 9,000、模型仓位 75%，就是目标 7,500，当前比目标多 1,500。
 
@@ -18,13 +18,15 @@
 
 ## 本地跑回测
 
-用「跑示例回测」可选 41 个合成样例，看三条净值线：200 日线＋宽度、纯 200 日线、所选币直接持有。示例为合成数据，不能证明历史收益。也可以用自己的 CSV 复算和导出净值；最低需要 201 根连续 BTC 日线。信号下一日收盘执行，三条曲线同样按实际成交额收费 0.10%，不计滑点、资金利息。宽度成分来自输入 CSV，不等同于历史全市场。
+用「跑示例回测」可选 41 个合成样例，看四条净值线：200 日线＋宽度、纯 200 日线、所选币直接持有、用户自己设定的固定仓位。示例为合成数据，不能证明历史收益。也可以用自己的 CSV 复算和导出净值；最低需要 201 根连续 BTC 日线。信号下一日收盘执行，四条曲线同样按实际成交额收费 0.10%，不计滑点、资金利息。宽度成分来自输入 CSV，不等同于历史全市场。
 
 下方独立面板放了官网已公开的 149 币 Overlay 与持有历史对照（延迟发布、季度取点、净值取整），可按币跳回官网。它和上方自带数据不是同区间，不能直接比较输赢。不开源付费参数、日度仓位或当前信号。
 
+固定仓位每天按设置还原，默认 70% 只作对照，不是推荐，也不按回测结果反推。官网兼容 CSV 仍导出原三条曲线。
+
 ## 官网的两项付费产品
 
-- [Overlay 仓位风控](https://www.quantscopex.com/zh/tools?utm_source=github&utm_medium=referral&utm_campaign=exposure_radar_readme#overlay-subscription)：在不改变你自己选币的前提下，用独立模型管理整体仓位。
-- [BTC/ETH 双币组合](https://www.quantscopex.com/zh/model-portfolios?utm_source=github&utm_medium=referral&utm_campaign=exposure_radar_readme)：独立的双币组合模型。
+- [Overlay 仓位风控](https://www.quantscopex.com/zh/tools?utm_source=github&utm_medium=referral&utm_campaign=crypto_risk_planner&utm_content=planner_readme#overlay-subscription)：在不改变你自己选币的前提下，用独立模型管理整体仓位。
+- [BTC/ETH 双币组合](https://www.quantscopex.com/zh/model-portfolios?utm_source=github&utm_medium=referral&utm_campaign=crypto_risk_planner&utm_content=planner_readme)：独立的双币组合模型。
 
 免费公式全部公开，但付费模型、参数、逐日信号和历史仓位不在本仓库发布。仅供研究使用，不保证收益或回撤。
