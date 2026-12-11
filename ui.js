@@ -3,7 +3,7 @@ const el = id => document.getElementById(id);
 const nfmt = new Intl.NumberFormat(undefined,{maximumFractionDigits:2});
 const zh = document.documentElement.lang==='zh-CN';
 const L = (en,cn) => zh ? cn : en;
-let view, comparison, activeCSV, activeSynthetic;
+let view, comparison, activeCSV, activeSynthetic, activeFeed;
 const paths={breadth:['#74e6c2','MA200 + breadth','200 日线＋宽度'],ma:['#92bcff','MA200 only','纯 200 日线'],hold:['#f6c987','Buy & hold','持有']};
 function chartLabels(svg,min,max,left,right){
   const ns='http://www.w3.org/2000/svg';
@@ -16,7 +16,7 @@ function showReplay(data, demo) {
   comparison=data;
   el('download').disabled=false;
   const start=data.series[0].date, end=data.series.at(-1).date;
-  el('replayNote').textContent=(demo?L('Synthetic example, not actual market history. ','合成示例，不是真实行情。'):'')+data.symbol+' · '+start+' → '+end;
+  el('replayNote').textContent=(demo?L('Synthetic example, not actual market history. ','合成示例，不是真实行情。'):activeFeed?activeFeed+' · ':L('CSV input. ','自选 CSV。'))+data.symbol+' · '+start+' → '+end;
   el('replay').hidden=false;
   const ns='http://www.w3.org/2000/svg', svg=el('curve'), tbody=el('rows');
   svg.replaceChildren();tbody.replaceChildren();
@@ -46,14 +46,20 @@ function updateBacktest(){
   try {
     showReplay(QSX.backtestCSV(activeCSV,new Date(),.001,symbol),activeSynthetic);
     el('error').textContent='';
-    if(overlayMap.has(symbol)){el('overlayAsset').value=symbol;updateOverlay();}
+    if(overlayMap.has(symbol)){
+      el('overlayAsset').value=symbol;updateOverlay();
+      el('overlayAvailability').hidden=true;
+    }else{
+      el('overlayAvailability').textContent=L('The public Overlay snapshot does not cover ','本期 Overlay 公开存档未覆盖 ')+symbol+L('. Below you can view a different coin.','；下方仍可查看其他币种。');
+      el('overlayAvailability').hidden=false;
+    }
   } catch(e){
     comparison=null;el('curve').replaceChildren();el('rows').replaceChildren();el('replayNote').textContent=symbol+' · '+L('No comparable data','没有可比数据');el('download').disabled=true;
     el('error').textContent=L('Backtest not available: ','回测不可用：')+e.message;
   }
 }
-function loadBacktest(csv, synthetic){
-  activeCSV=csv;activeSynthetic=synthetic;el('replay').hidden=false;
+function loadBacktest(csv, synthetic, feed){
+  activeCSV=csv;activeSynthetic=synthetic;activeFeed=feed;el('replay').hidden=false;
   options('asset',QSX.symbolsCSV(csv),'BTC');
   updateBacktest();
 }
@@ -67,7 +73,13 @@ function updateOverlay(){
   if(!a)return;
   const source='https://www.quantscopex.com'+(zh?'/zh':'')+'/tools';
   const url=new URL(source);url.searchParams.set('asset',a.asset);url.searchParams.set('utm_source','github');url.searchParams.set('utm_medium','referral');url.searchParams.set('utm_campaign','exposure_radar_readme');url.hash='frozen-evidence';
-  el('overlayLink').href=url.href;
+  const latest=el('overlayLink'), archive=el('overlayArchive');
+  latest.hidden=!/^[A-Z0-9]{1,20}$/.test(a.asset);
+  latest.href=url.href;
+  latest.textContent=L('See the latest public '+a.asset+' comparison on QuantScopeX →','到官网看 '+a.asset+' 的最新公开对照 →');
+  const archiveURL=new URL('https://www.quantscopex.com/api/overlay/evidence/source');
+  archiveURL.searchParams.set('asOf',overlayPublic.asOf);
+  archive.href=archiveURL.href;
   el('overlayNote').textContent=a.asset+' · '+a.from+' → '+a.to+' · '+L('Public snapshot through ','公开数据截至 ')+overlayPublic.asOf;
   const svg=el('overlayCurve'), tb=el('overlayRows');svg.replaceChildren();tb.replaceChildren();
   const data=a.points.map(([d,hold,over])=>[Date.parse(d+'T00:00:00Z'),hold,over]);
@@ -88,7 +100,7 @@ el('overlayAsset').addEventListener('change',updateOverlay);
 updateOverlay();
 el('download').addEventListener('click',()=>{
   if(!comparison)return;
-  const csv=['date,ma200_breadth,ma200_only,btc_hold',...comparison.series.map(r=>[r.date,r.breadth,r.ma,r.hold].join(','))].join('\n');
+  const csv=['date,ma200_breadth,ma200_only,buy_and_hold',...comparison.series.map(r=>[r.date,r.breadth,r.ma,r.hold].join(','))].join('\n');
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'})), a=document.createElement('a');
   a.href=url;a.download='qsx-crypto-risk-planner.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
