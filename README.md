@@ -1,0 +1,33 @@
+# QSX Crypto Exposure Dial
+
+**How much of your crypto budget stays invested?**
+
+[Open the free calculator](https://jianweiweng05.github.io/qsx-crypto-exposure-dial/) · [中文说明](README.zh-CN.md) · [Sample CSV](examples/synthetic-prices.csv)
+
+A transparent, open-source exposure calculator for a spot crypto basket. It shows a **50%, 75%, or 100%** model allocation, why it changed, and how far your current holdings are from that amount. No signup, API key, wallet, leverage, or automatic trading. Your files stay in your browser.
+
+**Try it:** Open the demo. With a 10,000 crypto budget, 9,000 already invested and a 75% model allocation, the target is 7,500. That is 1,500 below what you currently hold. The tool does not decide which coins to buy or sell.
+
+| Observed conditions | Model exposure |
+| --- | ---: |
+| BTC close at or below its 200-day moving average | 50% |
+| BTC above its average; fewer than half of the eligible coins above their own averages | 75% |
+| BTC above its average; weakness not confirmed | 100% |
+
+## Use your own data
+
+- **File:** use a plain CSV with the exact header `date,symbol,close`. Include BTC (symbol `BTC`) and up to 30 other eligible symbols. Use one completed UTC daily close per symbol and date; provide at least 200 consecutive days for each symbol you want counted. Do not mix price sources or cutoff times. A fixed basket is supported here; a point-in-time backtest must use the roster actually eligible at each date.
+- **Manual:** enter the BTC close and MA200. For breadth, enter **number above / number with usable data / number eligible**. Exclude BTC from breadth. Choose liquid, distinct coins; exclude stablecoins, wrapped/duplicate assets and leveraged tokens. Leaving all three counts blank uses BTC only.
+- **Coverage:** breadth needs at least five eligible coins and at least 80% of their inputs available (and at least five valid). Near the 50% threshold, if the missing observations could change the verdict, the tool explicitly uses the BTC rule alone. Historical or delayed dates are labeled; this release does not supply a live feed.
+- **Offline:** clone or download the repository, then open `index.html`. The sample price CSV is **synthetic**, not market history. Using your own permitted data is supported. Run `node --test radar.test.js` to verify the rules; no packages are required.
+
+The percentages are a simple research baseline, not predictions or a guarantee on drawdown. They refer to the budget you choose for crypto, not your whole net worth. A same-day signal does not imply same-close execution in a backtest.
+
+## Separate paid products on QuantScopeX
+
+- [Overlay](https://www.quantscopex.com/tools?utm_source=github&utm_medium=referral&utm_campaign=exposure_radar_readme#overlay-subscription): a separate risk model for the total exposure of your existing crypto basket.
+- [BTC/ETH model portfolio](https://www.quantscopex.com/model-portfolios?utm_source=github&utm_medium=referral&utm_campaign=exposure_radar_readme): a separate two-asset portfolio model.
+
+Their algorithms, weights, live signals and proprietary history are not part of this repository. The free calculator does not call these products or require a subscription.
+
+[MIT license](LICENSE). Research and education only.
