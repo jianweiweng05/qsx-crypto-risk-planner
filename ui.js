@@ -5,10 +5,11 @@ const zh = document.documentElement.lang==='zh-CN';
 const L = (en,cn) => zh ? cn : en;
 let view, comparison, activeCSV, activeSynthetic, activeFeed;
 const root='https://www.quantscopex.com';
+const fromScore=new URLSearchParams(location.search).get('via')==='score';
 function trackedLink(path, slot, asset){
   const url=new URL(root+(zh?'/zh':'')+path);
   if(asset)url.searchParams.set('asset',asset);
-  for(const [k,v] of Object.entries({utm_source:'github',utm_medium:'referral',utm_campaign:'crypto_risk_planner',utm_content:slot}))url.searchParams.set(k,v);
+  for(const [k,v] of Object.entries({utm_source:'github',utm_medium:'referral',utm_campaign:'crypto_risk_planner',utm_content:fromScore?'score_'+slot:slot}))url.searchParams.set(k,v);
   return url;
 }
 const paths={breadth:['#74e6c2','MA200 + breadth','200 日线＋宽度'],ma:['#92bcff','MA200 only','纯 200 日线'],hold:['#f6c987','Buy & hold','持有'],fixed:['#c8a9ff','Fixed exposure','固定仓位']};
