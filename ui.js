@@ -1,51 +1,155 @@
 'use strict';
 const el = id => document.getElementById(id);
 const nfmt = new Intl.NumberFormat(undefined,{maximumFractionDigits:2});
-let view;
+const zh = document.documentElement.lang==='zh-CN';
+const L = (en,cn) => zh ? cn : en;
+let view, comparison, activeCSV, activeSynthetic;
+const paths={breadth:['#74e6c2','MA200 + breadth','200 日线＋宽度'],ma:['#92bcff','MA200 only','纯 200 日线'],hold:['#f6c987','Buy & hold','持有']};
+function chartLabels(svg,min,max,left,right){
+  const ns='http://www.w3.org/2000/svg';
+  for(const [value,x,y,anchor] of [[max.toFixed(2),14,12,'start'],[min.toFixed(2),14,177,'start'],[left,12,198,'start'],[right,588,198,'end']]){
+    const label=document.createElementNS(ns,'text');
+    label.setAttribute('x',x);label.setAttribute('y',y);label.setAttribute('text-anchor',anchor);label.setAttribute('fill','#adbed0');label.setAttribute('font-size','11');label.textContent=value;svg.append(label);
+  }
+}
+function showReplay(data, demo) {
+  comparison=data;
+  el('download').disabled=false;
+  const start=data.series[0].date, end=data.series.at(-1).date;
+  el('replayNote').textContent=(demo?L('Synthetic example, not actual market history. ','合成示例，不是真实行情。'):'')+data.symbol+' · '+start+' → '+end;
+  el('replay').hidden=false;
+  const ns='http://www.w3.org/2000/svg', svg=el('curve'), tbody=el('rows');
+  svg.replaceChildren();tbody.replaceChildren();
+  const sample=[{hold:1,ma:1,breadth:1},...data.series];
+  let min=1,max=1;
+  for(const row of sample)for(const id in paths){min=Math.min(min,row[id]);max=Math.max(max,row[id]);}
+  const range=Math.max(max-min,.0001);
+  for(const [id,[color,en,cn]] of Object.entries(paths)){
+    const line=document.createElementNS(ns,'polyline');
+    line.setAttribute('points',sample.map((x,i)=>(10+i*580/(sample.length-1)).toFixed(2)+','+(185-170*(x[id]-min)/range).toFixed(2)).join(' '));
+    line.setAttribute('stroke',color);line.setAttribute('fill','none');line.setAttribute('stroke-width','2');svg.append(line);
+    const tr=document.createElement('tr'), name=document.createElement('th');
+    name.scope='row';name.dataset.series=id;name.textContent=L(en,cn);tr.append(name);
+    for(const v of [data.metrics[id].total,data.metrics[id].mdd]){const td=document.createElement('td');td.textContent=(100*v).toFixed(2)+'%';tr.append(td);}
+    tbody.append(tr);
+  }
+  chartLabels(svg,min,max,start,end);
+}
+function hideReplay(){el('replay').hidden=true;comparison=null;activeCSV=null;}
+function options(id, names, initial){
+  const select=el(id);select.replaceChildren();
+  for(const name of names){const option=document.createElement('option');option.value=name;option.textContent=name;select.append(option);}
+  select.value=initial;
+}
+function updateBacktest(){
+  const symbol=el('asset').value;
+  try {
+    showReplay(QSX.backtestCSV(activeCSV,new Date(),.001,symbol),activeSynthetic);
+    el('error').textContent='';
+    if(overlayMap.has(symbol)){el('overlayAsset').value=symbol;updateOverlay();}
+  } catch(e){
+    comparison=null;el('curve').replaceChildren();el('rows').replaceChildren();el('replayNote').textContent=symbol+' · '+L('No comparable data','没有可比数据');el('download').disabled=true;
+    el('error').textContent=L('Backtest not available: ','回测不可用：')+e.message;
+  }
+}
+function loadBacktest(csv, synthetic){
+  activeCSV=csv;activeSynthetic=synthetic;el('replay').hidden=false;
+  options('asset',QSX.symbolsCSV(csv),'BTC');
+  updateBacktest();
+}
+el('asset').addEventListener('change',updateBacktest);
+const overlayMap=new Map(overlayPublic.assets.map(x=>[x.asset,x]));
+const preferred=['BTC','ETH','SOL','BNB','XRP','DOGE','ADA','TRX','ZEC'];
+options('overlayAsset',[...preferred.filter(x=>overlayMap.has(x)), ...[...overlayMap.keys()].filter(x=>!preferred.includes(x)).sort()],'BTC');
+const overlayNames=[[L('Overlay','Overlay 仓位风控'),'#74e6c2',2,3],[L('Buy & hold','持有'),'#f6c987',0,1]];
+function updateOverlay(){
+  const a=overlayMap.get(el('overlayAsset').value);
+  if(!a)return;
+  const source='https://www.quantscopex.com'+(zh?'/zh':'')+'/tools';
+  const url=new URL(source);url.searchParams.set('asset',a.asset);url.searchParams.set('utm_source','github');url.searchParams.set('utm_medium','referral');url.searchParams.set('utm_campaign','exposure_radar_readme');url.hash='frozen-evidence';
+  el('overlayLink').href=url.href;
+  el('overlayNote').textContent=a.asset+' · '+a.from+' → '+a.to+' · '+L('Public snapshot through ','公开数据截至 ')+overlayPublic.asOf;
+  const svg=el('overlayCurve'), tb=el('overlayRows');svg.replaceChildren();tb.replaceChildren();
+  const data=a.points.map(([d,hold,over])=>[Date.parse(d+'T00:00:00Z'),hold,over]);
+  const min=Math.min(...data.flatMap(x=>x.slice(1))),max=Math.max(...data.flatMap(x=>x.slice(1)));
+  const left=data[0][0], right=data.at(-1)[0];
+  for(const [name,color,ri,di] of overlayNames){
+    const line=document.createElementNS('http://www.w3.org/2000/svg','polyline'), ii=ri===2?2:1;
+    line.setAttribute('points',data.map(x=>(10+580*(x[0]-left)/Math.max(1,right-left)).toFixed(2)+','+(185-170*(x[ii]-min)/Math.max(.0001,max-min)).toFixed(2)).join(' '));
+    line.setAttribute('stroke',color);line.setAttribute('fill','none');line.setAttribute('stroke-width','2');svg.append(line);
+    const tr=document.createElement('tr'),th=document.createElement('th');
+    th.scope='row';th.style.color=color;th.textContent=name;tr.append(th);
+    for(const v of [a.metrics[ri],Math.abs(a.metrics[di])]){const td=document.createElement('td');td.textContent=v.toFixed(2)+'%';tr.append(td);}
+    tb.append(tr);
+  }
+  chartLabels(svg,min,max,a.points[0][0],a.points.at(-1)[0]);
+}
+el('overlayAsset').addEventListener('change',updateOverlay);
+updateOverlay();
+el('download').addEventListener('click',()=>{
+  if(!comparison)return;
+  const csv=['date,ma200_breadth,ma200_only,btc_hold',...comparison.series.map(r=>[r.date,r.breadth,r.ma,r.hold].join(','))].join('\n');
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'})), a=document.createElement('a');
+  a.href=url;a.download='qsx-crypto-risk-planner.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+el('backDemo').addEventListener('click',()=>{
+  try{
+    const csv=sampleCloses();
+    show(QSX.evaluateCSV(csv),L('Synthetic historical snapshot, not live','合成历史示例，不是实时行情'));
+    loadBacktest(csv,true);
+  }catch(e){hideReplay();failed(e);}
+});
 function show(result, source) {
   view=result;
   el('status').textContent=source;
   el('exposure').textContent=result.exposure+'%';
   const {breadth,above,valid,eligible,trend,gapPct}=result;
-  const b={broad:'Breadth does not signal weakness.',weak:'Fewer than half of eligible coins are above their own averages.',ambiguous:'The missing coins could change the breadth verdict. Bitcoin-only rule used.',unavailable:'Not enough breadth data. Bitcoin-only rule used.'}[breadth];
-  el('why').textContent='BTC '+(trend==='above'?'above':'at or below')+' its 200-day average ('+nfmt.format(gapPct)+'%). '+(eligible?above+'/'+valid+' valid coins above, '+eligible+' eligible. ':'')+b;
+  const b={broad:L('Breadth does not signal weakness.','市场宽度未显示偏弱。'),weak:L('Fewer than half of eligible coins are above their own averages.','不到半数候选币站上各自均线。'),ambiguous:L('Missing coins could change the breadth verdict. Bitcoin-only rule used.','缺失币可能改变结论，退回 BTC 单线规则。'),unavailable:L('Not enough breadth data. Bitcoin-only rule used.','宽度数据不足，退回 BTC 单线规则。')}[breadth];
+  el('why').textContent=zh ? ('BTC '+(trend==='above'?'站上':'等于或低于')+' 200 日线（偏离 '+nfmt.format(gapPct)+'%）。'+(eligible?above+'/'+valid+' 个有效币站上均线，候选 '+eligible+' 个。':'')+b) : 'BTC '+(trend==='above'?'above':'at or below')+' its 200-day average ('+nfmt.format(gapPct)+'%). '+(eligible?above+'/'+valid+' valid coins above, '+eligible+' eligible. ':'')+b;
   el('error').textContent='';
   money();
 }
 function money() {
   try {
-    if(!view){el('money').textContent='No calculation';return;}
+    if(!view){el('money').textContent=L('No calculation','暂无计算结果');return;}
     const {target,delta}=QSX.amounts(view.exposure,el('budget').value,el('holding').value);
-    el('money').textContent='Target '+nfmt.format(target)+' · '+(Math.abs(delta)<.005?'on target':nfmt.format(Math.abs(delta))+(delta>0?' below target':' above target'));
-  } catch {el('money').textContent='Enter a valid non-negative budget and holding value.';}
+    el('money').textContent=L('Target ','目标 ')+nfmt.format(target)+' · '+(Math.abs(delta)<.005?L('on target','等于目标'):L(nfmt.format(Math.abs(delta))+(delta>0?' below target':' above target'),(delta>0?'当前低于目标 ':'当前高于目标 ')+nfmt.format(Math.abs(delta))));
+  } catch {el('money').textContent=L('Enter a valid non-negative budget and holding value.','请输入有效的非负预算和持仓金额。');}
 }
 function failed(error) {
   view=null;
-  el('status').textContent='Not calculated';
+  el('status').textContent=L('Not calculated','未计算');
   el('exposure').textContent='—';
   el('why').textContent='';
   el('error').textContent=error.message;
   money();
 }
 function demo() {
+  hideReplay();
   const d={price:105,ma:100,above:9,valid:28,eligible:30};
   for(const x of Object.keys(d)) el(x).value=d[x];
-  show(QSX.snapshot(d),'Illustrative demo, not live market data');
+  show(QSX.snapshot(d),L('Illustrative demo, not live market data','手填示例，不是实时行情'));
 }
 el('demo').addEventListener('click',demo);
 el('budget').addEventListener('input',money);
 el('holding').addEventListener('input',money);
 el('apply').addEventListener('click',()=>{
-  try {show(QSX.snapshot(Object.fromEntries(['price','ma','above','valid','eligible'].map(x=>[x,el(x).value]))),'Manual snapshot, freshness not verified');}
+  hideReplay();
+  try {show(QSX.snapshot(Object.fromEntries(['price','ma','above','valid','eligible'].map(x=>[x,el(x).value]))),L('Manual snapshot, freshness not verified','手填快照，未核实数据时间'));}
   catch (e) {failed(e);}
 });
 el('csv').addEventListener('change',async()=>{
   try {
     const f=el('csv').files[0]; if(!f)return;
     if(f.size>2000000)throw Error('CSV must be under 2 MB');
-    const d=QSX.evaluateCSV(await f.text());
-    show(d,(d.stale?'Historical or delayed data':'Completed UTC day')+' · '+d.asOf+' (not a live feed)');
+    hideReplay();
+    const csv=await f.text(), d=QSX.evaluateCSV(csv);
+    show(d,(d.stale?L('Historical or delayed data','历史或延后数据'):L('Completed UTC day','已收盘 UTC 日线'))+' · '+d.asOf);
+    try{loadBacktest(csv,false);}catch(e){
+      el('error').textContent=L('Snapshot loaded. Backtest not available: ','仓位已算出；回测不可用：')+e.message;
+    }
   } catch(e) {failed(e);}
   finally {el('csv').value='';}
 });
 demo();
+loadBacktest(sampleCloses(),true);

@@ -35,3 +35,32 @@ test('reject duplicate rows, future/incomplete day and gapped BTC',()=>{
  assert.throws(()=>evaluateCSV(csv+'2025-07-20,BTC,105\n',now),/completed/);
  assert.throws(()=>evaluateCSV(csv.replace(/^2025-01-02,BTC,100\n/m,''),now),/200 consecutive/);
 });
+test('delay: changing the execution-day close cannot change first target allocation',()=>{
+ const start=new Date('2025-01-01T00:00:00Z'),day=i=>new Date(+start+i*86400000).toISOString().slice(0,10);
+ const make=last=>['date,symbol,close',...Array.from({length:201},(_,i)=>day(i)+',BTC,'+(i<199?100:i===199?110:last))].join('\n');
+ const x=require('./radar').backtestCSV(make(50),new Date('2025-09-01Z'));
+ const y=require('./radar').backtestCSV(make(170),new Date('2025-09-01Z'));
+ assert.equal(x.series.length,1);
+ assert.equal(x.series[0].ma,y.series[0].ma);
+ assert.ok(Math.abs(x.series[0].ma-1/1.001)<1e-12);
+});
+test('sample contains 41 selectable coins; breadth uses only first 30 non-BTC',()=>{
+ const {symbolsCSV,backtestCSV}=require('./radar');const p=require('./demo')();
+ assert.equal(symbolsCSV(p).length,41);
+ assert.equal(evaluateCSV(p).eligible,30);
+ const btc=backtestCSV(p,new Date(),.001,'BTC'),eth=backtestCSV(p,new Date(),.001,'ETH');
+ assert.equal(eth.symbol,'ETH'); assert.equal(eth.series.length,btc.series.length);
+ assert.notEqual(eth.metrics.hold.total,btc.metrics.hold.total);
+ assert.ok(Object.values(eth.metrics).every(x=>Number.isFinite(x.total)&&x.mdd>=0&&x.mdd<1));
+ assert.throws(()=>backtestCSV(p,new Date(),.001,'UNKNOWN'),/Selected asset/);
+});
+test('comparison data contains only delayed public metrics and quarterly points',()=>{
+ const read=fs.readFileSync(__dirname+'/overlay-public.js','utf8');
+ const d=JSON.parse(read.trim().slice('const overlayPublic = '.length,-1));
+ assert.equal(d.asOf,'2026-10-31');assert.equal(d.assets.length,149);
+ for(const a of d.assets){
+  assert.deepEqual(Object.keys(a),['asset','from','to','metrics','points']);
+  assert.equal(a.metrics.length,4);assert.ok(a.metrics.every(Number.isFinite));
+  assert.ok(a.points.every(([day,h,o],i)=>day<=d.asOf && (!i || day>a.points[i-1][0])&&h>=0&&o>=0));
+ }
+});

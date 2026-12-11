@@ -24,7 +24,8 @@
     const target = number(budget,'budget')*exposure/100;
     return {target, delta:target-number(holding,'holdings')};
   }
-  function evaluateCSV(csv, now = new Date()) {
+  const DAY = 86400000;
+  function readPanel(csv, now) {
     let [header,...lines] = csv.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
     if (header.trim() !== 'date,symbol,close') throw Error('CSV header must be date,symbol,close');
     const prices = new Map();
@@ -40,22 +41,67 @@
       if (prices.get(symbol).has(time)) throw Error('Duplicate symbol/date');
       prices.get(symbol).set(time,number(value,'close',Number.MIN_VALUE));
     }
-    if (!prices.has('BTC') || prices.size>31) throw Error('Provide BTC and at most 30 other symbols');
-    const end = Math.max(...prices.get('BTC').keys());
+    if (!prices.has('BTC') || prices.size>61) throw Error('Provide BTC and at most 60 other symbols');
+    return prices;
+  }
+  function symbolsCSV(csv, now = new Date()) {return [...readPanel(csv,now).keys()];}
+  function atDay(prices, end) {
     if (!Number.isFinite(end)) throw Error('Missing BTC close');
     const btcData = prices.get('BTC');
-    const newest = Math.max(...Array.from(prices.values(), m => Math.max(...m.keys())));
-    const dates = Array.from({length:200},(_,i)=>end-i*86400000);
+    const dates = Array.from({length:200},(_,i)=>end-i*DAY);
     function latest(m){const v=dates.map(d=>m.get(d));return v.every(Number.isFinite) ? [v[0],v.reduce((a,b)=>a+b,0)/200] : null;}
     const btc = latest(btcData);
     if (!btc) throw Error('BTC needs 200 consecutive daily closes');
-    const peers = [...prices.entries()].filter(([id])=>id!=='BTC').map(([,m])=>latest(m)).filter(Boolean);
-    const eligible = prices.size-1;
+    // CSV row order states the fixed breadth roster: first 30 distinct non-BTC tickers.
+    const roster = [...prices.entries()].filter(([id])=>id!=='BTC').slice(0,30);
+    const peers = roster.map(([,m])=>latest(m)).filter(Boolean);
+    const eligible = roster.length;
     const out = snapshot({price:btc[0],ma:btc[1], ...(eligible ? {above:peers.filter(([p,m])=>p>m).length,valid:peers.length,eligible}: {})});
-    const asOf = new Date(end).toISOString().slice(0,10);
-    const stale = newest>end || now.getTime() - (end+86400000) >= 24*3600000;
-    return {...out, asOf, stale};
+    return out;
   }
-  const api={snapshot,amounts,evaluateCSV};
+  function evaluateCSV(csv, now = new Date()) {
+    const prices=readPanel(csv,now);
+    const end = Math.max(...prices.get('BTC').keys());
+    const newest = Math.max(...Array.from(prices.values(), m => Math.max(...m.keys())));
+    const asOf = new Date(end).toISOString().slice(0,10);
+    const stale = newest>end || now.getTime() - (end+DAY) >= DAY;
+    return {...atDay(prices,end), asOf, stale};
+  }
+  function backtestCSV(csv, now = new Date(), fee = .001, symbol = 'BTC') {
+    if (!Number.isFinite(fee) || fee < 0 || fee >= 1) throw Error('Invalid fee');
+    const prices=readPanel(csv,now), btc=prices.get('BTC');
+    const asset=prices.get(symbol);
+    if(!asset)throw Error('Selected asset is not in this CSV');
+    const days=[...btc.keys()].sort((a,b)=>a-b);
+    if (days.length<201 || days.some((d,i)=>i && d-days[i-1]!==DAY)) throw Error('Backtest needs at least 201 consecutive BTC closes');
+    const fresh=()=>({units:0,cash:1,peak:1,mdd:0,nav:1,changes:0});
+    const states={breadth:fresh(),ma:fresh(),hold:fresh()};
+    const first=days.findIndex((d,i)=>i>=200&&asset.has(d));
+    if(first<0)throw Error('No selected-asset prices after the BTC signal warm-up');
+    const lastAsset=Math.max(...asset.keys());
+    const daysBack=days.slice(first).filter(d=>d<=lastAsset);
+    if(daysBack.some(d=>!asset.has(d)))throw Error('Selected-asset closes have gaps in the test window');
+    const series=[]; let prior=atDay(prices,days[first-1]);
+    for (const day of daysBack) {
+      const price=asset.get(day);
+      const w={breadth:prior.exposure/100,ma:prior.trend==='above'?1:.5,hold:1};
+      for (const key of Object.keys(states)) {
+        const a=states[key], old=a.units*price, nav=old+a.cash, t=w[key];
+        // Target risky value x equals target weight times post-fee NAV.
+        const x=t*(nav + (t*nav>=old ? fee*old : -fee*old))/(1+(t*nav>=old ? t*fee : -t*fee));
+        a.nav=nav-fee*Math.abs(x-old);
+        a.units=x/price;a.cash=a.nav-x;
+        a.peak=Math.max(a.peak,a.nav);a.mdd=Math.max(a.mdd,1-a.nav/a.peak);
+        // Count changes to target weights, not maintenance rebalances.
+        if(a.lastWeight!==t)a.changes++;
+        a.lastWeight=t;
+      }
+      series.push({date:new Date(day).toISOString().slice(0,10),breadth:states.breadth.nav,ma:states.ma.nav,hold:states.hold.nav});
+      prior=atDay(prices,day);
+    }
+    const metrics=Object.fromEntries(Object.entries(states).map(([k,a])=>[k,{total:a.nav-1,mdd:a.mdd,changes:a.changes}]));
+    return {series,metrics,symbol};
+  }
+  const api={snapshot,amounts,evaluateCSV,backtestCSV,symbolsCSV};
   if (typeof module==='object') module.exports=api; else root.QSX=api;
 })(globalThis);

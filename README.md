@@ -1,8 +1,8 @@
-# QSX Crypto Exposure Dial
+# QSX Crypto Risk Planner
 
 **How much of your crypto budget stays invested?**
 
-[Open the free calculator](https://jianweiweng05.github.io/qsx-crypto-exposure-dial/) · [中文说明](README.zh-CN.md) · [Sample CSV](examples/synthetic-prices.csv)
+[Browser demo (open locally)](index.html) · [中文说明](README.zh-CN.md) · [Sample CSV](examples/synthetic-prices.csv)
 
 A transparent, open-source exposure calculator for a spot crypto basket. It shows a **50%, 75%, or 100%** model allocation, why it changed, and how far your current holdings are from that amount. No signup, API key, wallet, leverage, or automatic trading. Your files stay in your browser.
 
@@ -16,12 +16,16 @@ A transparent, open-source exposure calculator for a spot crypto basket. It show
 
 ## Use your own data
 
-- **File:** use a plain CSV with the exact header `date,symbol,close`. Include BTC (symbol `BTC`) and up to 30 other eligible symbols. Use one completed UTC daily close per symbol and date; provide at least 200 consecutive days for each symbol you want counted. Do not mix price sources or cutoff times. A fixed basket is supported here; a point-in-time backtest must use the roster actually eligible at each date.
+- **File:** use a plain CSV with the exact header `date,symbol,close`. Include BTC (symbol `BTC`) and up to 60 other symbols. The first 30 distinct non-BTC symbols, in first-appearance order, define the fixed market-breadth roster; all uploaded assets can be tested individually. Use one completed UTC daily close per symbol and date; provide at least 200 consecutive days for each symbol you want counted. Do not mix price sources or cutoff times. A fixed basket is supported here; a point-in-time backtest must use the roster actually eligible at each date.
 - **Manual:** enter the BTC close and MA200. For breadth, enter **number above / number with usable data / number eligible**. Exclude BTC from breadth. Choose liquid, distinct coins; exclude stablecoins, wrapped/duplicate assets and leveraged tokens. Leaving all three counts blank uses BTC only.
 - **Coverage:** breadth needs at least five eligible coins and at least 80% of their inputs available (and at least five valid). Near the 50% threshold, if the missing observations could change the verdict, the tool explicitly uses the BTC rule alone. Historical or delayed dates are labeled; this release does not supply a live feed.
 - **Offline:** clone or download the repository, then open `index.html`. The sample price CSV is **synthetic**, not market history. Using your own permitted data is supported. Run `node --test radar.test.js` to verify the rules; no packages are required.
 
 The percentages are a simple research baseline, not predictions or a guarantee on drawdown. They refer to the budget you choose for crypto, not your whole net worth. A same-day signal does not imply same-close execution in a backtest.
+
+## Local backtest
+
+Click **Run sample backtest** to select any of 41 synthetic examples and see three curves (200-day + breadth, 200-day only, and selected-asset buy-and-hold). The example is synthetic. Import your own price panel for a like-for-like comparison and optionally export the daily curves. At least 201 consecutive BTC closes are needed; longer samples are more informative. The signal formed on day T first trades at day T+1 close. The three paths start with cash, each executed rebalance pays 10 bp of traded notional, and cash earns zero. The input roster is fixed; it is not a prebuilt point-in-time crypto universe. A separate panel shows the website’s already-public delayed Overlay and hold curves for 149 assets, sampled quarterly and rounded. It deliberately does not compare those different dates to an uploaded CSV. No production positions or member data are embedded.
 
 ## Separate paid products on QuantScopeX
 
