@@ -5,13 +5,29 @@ const zh = document.documentElement.lang==='zh-CN';
 const L = (en,cn) => zh ? cn : en;
 let view, comparison, activeCSV, activeSynthetic, activeFeed;
 const root='https://www.quantscopex.com';
-const fromScore=new URLSearchParams(location.search).get('via')==='score';
+const hosted=location.origin==='https://jianweiweng05.github.io'&&location.pathname.startsWith('/qsx-crypto-risk-planner/');
+const fromScore=hosted&&new URLSearchParams(location.search).get('via')==='score';
+function setLanguageLink(){
+  const link=el('cn');
+  const u=new URL(zh?'index.html':'zh.html',document.baseURI);
+  if(fromScore)u.searchParams.set('via','score');
+  if(location.hash==='#replay')u.hash='#replay';
+  link.href=u.href;
+}
+setLanguageLink();
+addEventListener('hashchange',setLanguageLink);
 function trackedLink(path, slot, asset){
   const url=new URL(root+(zh?'/zh':'')+path);
   if(asset)url.searchParams.set('asset',asset);
-  for(const [k,v] of Object.entries({utm_source:'github',utm_medium:'referral',utm_campaign:'crypto_risk_planner',utm_content:fromScore?'score_'+slot:slot}))url.searchParams.set(k,v);
+  if(hosted)for(const [k,v] of Object.entries({utm_source:'github',utm_medium:'referral',utm_campaign:'crypto_risk_planner',utm_content:fromScore?'score_'+slot:slot}))url.searchParams.set(k,v);
   return url;
 }
+const footerOverlay=trackedLink('/tools','product_footer');
+footerOverlay.hash='overlay-subscription';
+el('footerOverlay').href=footerOverlay.href;
+const footerDual=trackedLink('/model-portfolios','product_footer');
+footerDual.hash='delivery-sample';
+el('footerDual').href=footerDual.href;
 const paths={breadth:['#74e6c2','MA200 + breadth','200 日线＋宽度'],ma:['#92bcff','MA200 only','纯 200 日线'],hold:['#f6c987','Buy & hold','持有'],fixed:['#c8a9ff','Fixed exposure','固定仓位']};
 function chartLabels(svg,min,max,left,right){
   const ns='http://www.w3.org/2000/svg';
@@ -130,13 +146,14 @@ el('download').addEventListener('click',()=>{
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'})), a=document.createElement('a');
   a.href=url;a.download='qsx-crypto-risk-planner.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
-el('backDemo').addEventListener('click',()=>{
+function loadSample(){
   try{
     const csv=sampleCloses();
     show(QSX.evaluateCSV(csv),L('Synthetic historical snapshot, not live','合成历史示例，不是实时行情'));
     loadBacktest(csv,true);
   }catch(e){hideReplay();failed(e);}
-});
+}
+el('backDemo').addEventListener('click',loadSample);
 function show(result, source) {
   view=result;
   el('status').textContent=source;
@@ -189,6 +206,5 @@ el('csv').addEventListener('change',async()=>{
   } catch(e) {failed(e);}
   finally {el('csv').value='';}
 });
-demo();
-loadBacktest(sampleCloses(),true);
+loadSample();
 if(location.hash==='#replay')requestAnimationFrame(()=>el('replay').scrollIntoView());

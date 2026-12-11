@@ -24,6 +24,10 @@
 
 固定仓位每天按设置还原，默认 70% 只作对照，不是推荐，也不按回测结果反推。官网兼容 CSV 仍导出原三条曲线。
 
+**[真实现货案例：动态仓位与固定 70% 对照](docs/spot-case.zh-CN.md)。** 比满仓少跌，不代表动态调仓一定好过固定少持仓。
+
+下载的合成 CSV 与网页内置示例完全一致。导入文件在本地处理；打开在线版时，浏览器会正常向 GitHub Pages 请求网页和资源。
+
 ## 官网的两项付费产品
 
 - [Overlay 仓位风控](https://www.quantscopex.com/zh/tools?utm_source=github&utm_medium=referral&utm_campaign=crypto_risk_planner&utm_content=planner_readme#overlay-subscription)：在不改变你自己选币的前提下，用独立模型管理整体仓位。

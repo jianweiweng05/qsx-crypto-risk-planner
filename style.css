@@ -3,3 +3,5 @@
 #overlayCurve{width:100%;height:auto;display:block;background:#0b1726;border-radius:7px;margin-top:12px}select{font:inherit;border:1px solid #486079;border-radius:7px;background:#0b1726;color:var(--fg);padding:8px;max-width:100%}
 
 [hidden]{display:none!important}.try{display:inline-block;margin-left:.6rem}.result-links{display:grid;gap:.3rem;margin:.65rem 0}.result-links a{display:inline-block}#dualLine:has(#resultDual[hidden]){display:none}#dualRisk{display:block}#fixedPct{max-width:9rem}#replay [data-series=fixed]{color:#c8a9ff}
+
+@media(max-width:400px){.scroll table{table-layout:fixed}.scroll :is(th,td){font-size:.83rem;line-height:1.3;padding:6px 4px}.scroll :is(th,td):first-child{width:44%;white-space:normal;overflow-wrap:anywhere}.scroll tbody td{white-space:nowrap;font-variant-numeric:tabular-nums}}

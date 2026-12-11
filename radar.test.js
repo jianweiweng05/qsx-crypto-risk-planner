@@ -26,9 +26,19 @@ test('budget math keeps original coin mix out of scope',()=>{
 });
 const csv=fs.readFileSync(__dirname+'/examples/synthetic-prices.csv','utf8');
 const now=new Date('2025-02-14T01:00:00Z');
+test('README sample reproduces the complete in-browser panel',()=>{
+ const builtIn=require('./demo.js')();
+ assert.equal(csv,builtIn+'\n');
+ const {symbolsCSV,backtestCSV}=require('./radar');
+ const names=symbolsCSV(csv,now);assert.equal(names.length,41);
+ for(const coin of ['BTC','ETH','SOL','TRX']){
+  const a=backtestCSV(csv,now,.001,coin,70), b=backtestCSV(builtIn,now,.001,coin,70);
+  assert.deepEqual(a,b);assert.equal(a.series[0].date,'2024-07-19');
+ }
+});
 test('downloadable sample imports and backtests without any user data',()=>{
  const s=evaluateCSV(csv,now), out=require('./radar').backtestCSV(csv,now,.001,'SOL');
- assert.equal(s.asOf,'2025-02-13');assert.equal(s.valid,5);assert.equal(s.stale,false);
+ assert.equal(s.asOf,'2025-02-13');assert.equal(s.valid,30);assert.equal(s.stale,false);
  assert.equal(out.series.length,210);assert.equal(out.series.at(-1).date,'2025-02-13');
  assert.equal(evaluateCSV(csv,new Date('2025-02-16T00:00:00Z')).stale,true);
 });
