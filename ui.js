@@ -7,10 +7,21 @@ let view, comparison, activeCSV, activeSynthetic, activeFeed;
 const root='https://www.quantscopex.com';
 const hosted=location.origin==='https://jianweiweng05.github.io'&&location.pathname.startsWith('/qsx-crypto-risk-planner/');
 const fromScore=hosted&&new URLSearchParams(location.search).get('via')==='score';
+// Remember only whether this entry needs fresh user input after a reload.
+// Do not store file contents, filenames, prices, budget or holdings.
+function needsInput(value){
+  try { history.replaceState({...history.state,plannerInput:value},''); } catch {}
+}
+let inputRevision=0, renderedFixed;
 function setLanguageLink(){
   const link=el('cn');
   const u=new URL(zh?'index.html':'zh.html',document.baseURI);
   if(fromScore)u.searchParams.set('via','score');
+  // Only pass public synthetic controls between the language pages.
+  if(activeSynthetic && comparison){
+    if(comparison.symbol!=='BTC')u.searchParams.set('demoAsset',comparison.symbol);
+    if(renderedFixed!==70)u.searchParams.set('demoFixed',String(renderedFixed));
+  }
   if(location.hash==='#replay')u.hash='#replay';
   link.href=u.href;
 }
@@ -31,13 +42,15 @@ el('footerDual').href=footerDual.href;
 const paths={breadth:['#74e6c2','MA200 + breadth','200 日线＋宽度'],ma:['#92bcff','MA200 only','纯 200 日线'],hold:['#f6c987','Buy & hold','持有'],fixed:['#c8a9ff','Fixed exposure','固定仓位']};
 function chartLabels(svg,min,max,left,right){
   const ns='http://www.w3.org/2000/svg';
-  for(const [value,x,y,anchor] of [[max.toFixed(2),14,12,'start'],[min.toFixed(2),14,177,'start'],[left,12,198,'start'],[right,588,198,'end']]){
+  for(const [value,x,y,anchor] of [[max.toFixed(2),14,12,'start'],[min>0&&min<.01?min.toPrecision(3):min.toFixed(2),14,177,'start'],[left,12,198,'start'],[right,588,198,'end']]){
     const label=document.createElementNS(ns,'text');
     label.setAttribute('x',x);label.setAttribute('y',y);label.setAttribute('text-anchor',anchor);label.setAttribute('fill','#adbed0');label.setAttribute('font-size','11');label.textContent=value;svg.append(label);
   }
 }
 function showReplay(data, demo) {
   comparison=data;
+  if(el('spotCase'))el('spotCase').hidden=!demo;
+  renderedFixed=Number(el('fixedPct').value);
   el('download').disabled=false;
   const start=data.series[0].date, end=data.series.at(-1).date;
   el('replayNote').textContent=(demo?L('Synthetic example, not actual market history. ','合成示例，不是真实行情。'):activeFeed?activeFeed+' · ':L('CSV input. ','自选 CSV。'))+data.symbol+' · '+start+' → '+end;
@@ -59,7 +72,15 @@ function showReplay(data, demo) {
   }
   chartLabels(svg,min,max,start,end);
 }
-function hideReplay(){el('replay').hidden=true;comparison=null;activeCSV=null;setResultLinks('');}
+function hideReplay(){
+  el('replay').hidden=true;
+  comparison=null;activeCSV=null;activeSynthetic=false;
+  setLanguageLink();
+  if(el('spotCase'))el('spotCase').hidden=true;
+  el('download').disabled=true;
+  el('overlayAvailability').hidden=true;
+  setResultLinks('');
+}
 function options(id, names, initial){
   const select=el(id);select.replaceChildren();
   for(const name of names){const option=document.createElement('option');option.value=name;option.textContent=name;select.append(option);}
@@ -72,7 +93,7 @@ function setResultLinks(symbol){
   if(supported){
     const u=trackedLink('/tools','same_coin_result',symbol);u.hash='frozen-evidence';
     latest.href=u.href;
-    latest.textContent=L('Compare '+symbol+' with paid Overlay →','看 '+symbol+' 的 Overlay 历史对照 →');
+    latest.textContent=L('See '+symbol+' history with QSX Overlay →','看 '+symbol+' 的 Overlay 历史对照 →');
   }else latest.removeAttribute('href');
   dual.hidden=!['BTC','ETH'].includes(symbol);
   if(!dual.hidden){
@@ -82,6 +103,8 @@ function setResultLinks(symbol){
 }
 function updateBacktest(){
   const symbol=el('asset').value;
+  if(el('spotCase'))el('spotCase').hidden=true;
+  el('overlayAvailability').hidden=true;
   try {
     const fixed=el('fixedPct');
     if(fixed.value===''||!fixed.checkValidity())throw Error(L('Enter a fixed exposure from 0 to 100%.','请输入 0 到 100 之间的固定仓位。'));
@@ -99,10 +122,12 @@ function updateBacktest(){
     setResultLinks('');comparison=null;el('curve').replaceChildren();el('rows').replaceChildren();el('replayNote').textContent=symbol+' · '+L('No comparable data','没有可比数据');el('download').disabled=true;
     el('error').textContent=L('Backtest not available: ','回测不可用：')+e.message;
   }
+  setLanguageLink();
 }
-function loadBacktest(csv, synthetic, feed){
+function loadBacktest(csv, synthetic, feed, initial='BTC'){
   activeCSV=csv;activeSynthetic=synthetic;activeFeed=feed;el('replay').hidden=false;
-  options('asset',QSX.symbolsCSV(csv),'BTC');
+  const names=QSX.symbolsCSV(csv);
+  options('asset',names,names.includes(initial)?initial:'BTC');
   updateBacktest();
 }
 el('asset').addEventListener('change',updateBacktest);
@@ -116,7 +141,7 @@ function updateOverlay(){
   if(!a)return;
   const url=trackedLink('/tools','public_archive_panel',a.asset);url.hash='frozen-evidence';
   const latest=el('overlayLink'), archive=el('overlayArchive');
-  latest.hidden=!/^[A-Z0-9]{1,20}$/.test(a.asset);
+  latest.hidden=false; // The catalog includes validated Chinese tickers.
   latest.href=url.href;
   latest.textContent=L('See the latest public '+a.asset+' comparison on QuantScopeX →','到官网看 '+a.asset+' 的最新公开对照 →');
   const archiveURL=new URL('https://www.quantscopex.com/api/overlay/evidence/source');
@@ -127,6 +152,10 @@ function updateOverlay(){
   const data=a.points.map(([d,hold,over])=>[Date.parse(d+'T00:00:00Z'),hold,over]);
   const min=Math.min(...data.flatMap(x=>x.slice(1))),max=Math.max(...data.flatMap(x=>x.slice(1)));
   const left=data[0][0], right=data.at(-1)[0];
+  const base=185-170*(1-min)/Math.max(.0001,max-min);
+  const guide=document.createElementNS('http://www.w3.org/2000/svg','line');
+  for(const [key,value] of Object.entries({x1:10,x2:590,y1:base,y2:base,stroke:'#879ab0','stroke-dasharray':'6 5'}))guide.setAttribute(key,value);
+  svg.append(guide);
   for(const [name,color,ri,di] of overlayNames){
     const line=document.createElementNS('http://www.w3.org/2000/svg','polyline'), ii=ri===2?2:1;
     line.setAttribute('points',data.map(x=>(10+580*(x[0]-left)/Math.max(1,right-left)).toFixed(2)+','+(185-170*(x[ii]-min)/Math.max(.0001,max-min)).toFixed(2)).join(' '));
@@ -146,14 +175,17 @@ el('download').addEventListener('click',()=>{
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'})), a=document.createElement('a');
   a.href=url;a.download='qsx-crypto-risk-planner.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
-function loadSample(){
+function loadSample(params){
+  inputRevision++;
   try{
     const csv=sampleCloses();
     show(QSX.evaluateCSV(csv),L('Synthetic historical snapshot, not live','合成历史示例，不是实时行情'));
-    loadBacktest(csv,true);
-  }catch(e){hideReplay();failed(e);}
+    const fixed=params?.get('demoFixed');
+    if(fixed && /^\d{1,3}(?:\.\d)?$/.test(fixed) && Number(fixed)<=100)el('fixedPct').value=fixed;
+    loadBacktest(csv,true,undefined,params?.get('demoAsset'));
+  }catch(e){failed(e);}
 }
-el('backDemo').addEventListener('click',loadSample);
+el('backDemo').addEventListener('click',()=>{needsInput(false);loadSample();});
 function show(result, source) {
   view=result;
   el('status').textContent=source;
@@ -172,6 +204,7 @@ function money() {
   } catch {el('money').textContent=L('Enter a valid non-negative budget and holding value.','请输入有效的非负预算和持仓金额。');}
 }
 function failed(error) {
+  hideReplay();
   view=null;
   el('status').textContent=L('Not calculated','未计算');
   el('exposure').textContent='—';
@@ -180,6 +213,7 @@ function failed(error) {
   money();
 }
 function demo() {
+  inputRevision++;needsInput(true);
   hideReplay();
   const d={price:105,ma:100,above:9,valid:28,eligible:30};
   for(const x of Object.keys(d)) el(x).value=d[x];
@@ -189,22 +223,43 @@ el('demo').addEventListener('click',demo);
 el('budget').addEventListener('input',money);
 el('holding').addEventListener('input',money);
 el('apply').addEventListener('click',()=>{
+  inputRevision++;needsInput(true);
   hideReplay();
   try {show(QSX.snapshot(Object.fromEntries(['price','ma','above','valid','eligible'].map(x=>[x,el(x).value]))),L('Manual snapshot, freshness not verified','手填快照，未核实数据时间'));}
   catch (e) {failed(e);}
 });
 el('csv').addEventListener('change',async()=>{
+  const f=el('csv').files[0]; if(!f)return;
+  const revision=++inputRevision;
+  needsInput(true);
+  hideReplay();
   try {
-    const f=el('csv').files[0]; if(!f)return;
-    if(f.size>2000000)throw Error('CSV must be under 2 MB');
-    hideReplay();
-    const csv=await f.text(), d=QSX.evaluateCSV(csv);
+    if(f.size>2000000)throw Error(L('CSV must be 2 MB or smaller.','CSV 文件不能超过 2 MB。'));
+    const csv=await f.text();
+    if(revision!==inputRevision)return;
+    const d=QSX.evaluateCSV(csv);
     show(d,(d.stale?L('Historical or delayed data','历史或延后数据'):L('Completed UTC day','已收盘 UTC 日线'))+' · '+d.asOf);
     try{loadBacktest(csv,false);}catch(e){
       el('error').textContent=L('Snapshot loaded. Backtest not available: ','仓位已算出；回测不可用：')+e.message;
     }
-  } catch(e) {failed(e);}
-  finally {el('csv').value='';}
+  } catch(e) {if(revision===inputRevision)failed(e);}
+  finally {if(el('csv').files[0]===f)el('csv').value='';}
 });
-loadSample();
+if(history.state?.plannerInput){
+  failed(Error(L('Reimport your CSV or recalculate your manual inputs. No file was saved.',
+    '请重新导入 CSV 或确认手填参数后再计算。本工具未保存导入文件。')));
+}else{
+  loadSample(new URLSearchParams(location.search));
+}
+// Browsers may restore form controls after deferred scripts and pageshow.
+// A BFCache hit already retains the original data and the live UI.
+addEventListener('pageshow',event=>{
+  if(event.persisted){money();return;}
+  setTimeout(()=>{
+    money();
+    if(activeCSV && (comparison?.symbol!==el('asset').value ||
+        Number(el('fixedPct').value)!==renderedFixed || !el('fixedPct').value))updateBacktest();
+    updateOverlay();
+  },0);
+});
 if(location.hash==='#replay')requestAnimationFrame(()=>el('replay').scrollIntoView());

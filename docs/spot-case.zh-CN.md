@@ -19,4 +19,4 @@ BTC 是信号锚；BNB 和 SOL 是特意挑的一正一反，不代表典型结�
 
 **怎么复算。** [规则源码](../radar.js)公开；使用你有权使用的数据，统一取价、预热和宽度名单。[英文版列有完整宽度名单](spot-case.md)。原始现货行情不在仓库里；README 的合成 CSV 用来复现网页演示，不用来复现上表。
 
-[官网 Overlay 历史存档](https://www.quantscopex.com/zh/tools#frozen-evidence)单独展示，以无杠杆的永续价格作代理，不计合约资金费。永续价格和现货可能不同，区间也不同，不能拿两套数字直接比输赢。
+[官网 Overlay 历史存档](https://www.quantscopex.com/zh/tools?utm_source=github&utm_medium=referral&utm_campaign=crypto_risk_planner&utm_content=spot_case#frozen-evidence)单独展示，以无杠杆的永续价格作代理，不计合约资金费。永续价格和现货可能不同，区间也不同，不能拿两套数字直接比输赢。

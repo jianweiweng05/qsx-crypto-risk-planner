@@ -89,6 +89,31 @@ test('comparison data contains only delayed public metrics and quarterly points'
  for(const a of d.assets){
   assert.deepEqual(Object.keys(a),['asset','from','to','metrics','points']);
   assert.equal(a.metrics.length,4);assert.ok(a.metrics.every(Number.isFinite));
-  assert.ok(a.points.every(([day,h,o],i)=>day<=d.asOf && (!i || day>a.points[i-1][0])&&h>=0&&o>=0));
+  assert.ok(a.points.every(([day,h,o],i)=>day<=d.asOf && (!i || day>a.points[i-1][0])&&Number.isFinite(h)&&h>0&&Number.isFinite(o)&&o>0));
  }
+});
+
+test('public charts share the table window, baseline and terminal returns',()=>{
+ const js=fs.readFileSync(__dirname+'/overlay-public.js','utf8').trim();
+ const d=JSON.parse(js.slice('const overlayPublic = '.length,-1));
+ for(const a of d.assets){
+  assert.deepEqual(a.points[0],[a.from,1,1],a.asset);
+  const [day,hold,overlay]=a.points.at(-1);
+  assert.equal(day,a.to,a.asset);
+  // Published NAV rounded to 5 decimals and total return to 2 percent decimals.
+  assert.ok(Math.abs(100*(hold-1)-a.metrics[0])<.006,a.asset);
+  assert.ok(Math.abs(100*(overlay-1)-a.metrics[2])<.006,a.asset);
+  const quarters=a.points.slice(1).map(([date])=>date.slice(0,4)+'-Q'+Math.ceil(Number(date.slice(5,7))/3));
+  assert.equal(new Set(quarters).size,quarters.length,a.asset);
+ }
+});
+
+test('the disclosed demo comparison names the only dual improvement at a fixed 70 percent',()=>{
+ const {backtestCSV,symbolsCSV}=require('./radar');
+ const csv=require('./demo')();
+ const wins=symbolsCSV(csv).filter(symbol=>{
+  const {breadth,fixed}=backtestCSV(csv,new Date(),.001,symbol,70).metrics;
+  return breadth.total>fixed.total && breadth.mdd<fixed.mdd;
+ });
+ assert.deepEqual(wins,['BTC']);
 });
