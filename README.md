@@ -2,13 +2,13 @@
 
 **How much of your crypto budget stays invested?**
 
-**[Run the free browser demo](https://jianweiweng05.github.io/qsx-crypto-risk-planner/#replay)** · [中文在线试用](https://jianweiweng05.github.io/qsx-crypto-risk-planner/zh.html#replay) · [中文说明](README.zh-CN.md) · [Sample CSV](examples/synthetic-prices.csv)
+**[Run the free browser demo](https://jianweiweng05.github.io/qsx-crypto-risk-planner/#dailyAllocation)** · [中文在线试用](https://jianweiweng05.github.io/qsx-crypto-risk-planner/zh.html#dailyAllocation) · [中文说明](README.zh-CN.md) · [Sample CSV](examples/synthetic-prices.csv)
 
 A transparent, open-source exposure calculator for a spot crypto basket. It shows a **50%, 75%, or 100%** model allocation, why it changed, and how far your current holdings are from that amount. No signup, API key, wallet, leverage, or automatic trading. Your files stay in your browser.
 
 **[35-asset spot case](docs/spot-case.md)** · The rule reduced drawdown versus holding all 35 assets individually. Only 2 also beat a fixed 70% allocation on both return and drawdown.
 
-[![Real BTC/ETH comparison: hold, Free Allocation and Overlay](docs/demo.png)](https://jianweiweng05.github.io/qsx-crypto-risk-planner/#replay)
+[![Real BTC/ETH comparison: hold, Free Allocation and Overlay](docs/demo.png)](https://jianweiweng05.github.io/qsx-crypto-risk-planner/#dailyAllocation)
 
 The main chart uses the same published 2024–October 2026 BTC/ETH history as [Today’s Allocation on QuantScopeX](https://www.quantscopex.com/position?utm_source=github&utm_medium=referral&utm_campaign=crypto_risk_planner&utm_content=planner_readme). Overlay is a separate paid allocation model; the chart contains only delayed month-end equity and summary metrics, not member positions or live signals.
 
@@ -28,6 +28,8 @@ The synthetic demo ends at a model allocation of 100%. To try a different snapsh
 - **Offline:** clone or download the repository, then open `index.html`. The sample price CSV is **synthetic**, not market history. Using your own permitted data is supported. Run `node --test radar.test.js` to verify the rules; no packages are required.
 
 The percentages are a simple research baseline, not predictions or a guarantee on drawdown. They refer to the budget you choose for crypto, not your whole net worth. A same-day signal does not imply same-close execution in a backtest.
+
+**After downloading:** Unzip, open `index.html`, and the first card will try to read the latest verified allocation from GitHub. No visit to the QSX website is required. While offline or awaiting new data, the last available snapshot is clearly dated. Manual and CSV research still run offline.
 
 ## Local backtest
 

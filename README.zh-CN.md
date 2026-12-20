@@ -2,13 +2,13 @@
 
 **按一套公开规则，币和现金各留几成？**
 
-**[在线试用中文版](https://jianweiweng05.github.io/qsx-crypto-risk-planner/zh.html#replay)** · [English demo](https://jianweiweng05.github.io/qsx-crypto-risk-planner/#replay) · [English](README.md) · [示例 CSV](examples/synthetic-prices.csv)
+**[在线试用中文版](https://jianweiweng05.github.io/qsx-crypto-risk-planner/zh.html#dailyAllocation)** · [English demo](https://jianweiweng05.github.io/qsx-crypto-risk-planner/#dailyAllocation) · [English](README.md) · [示例 CSV](examples/synthetic-prices.csv)
 
 输入你自己划给币圈的预算，以及目前已投的金额，工具给出 **50% / 75% / 100%** 的模型仓位、原因和金额差。不领单、不换币、不绑钱包，也不上传文件。默认合成示例末日的模型仓位为 100%。点击「加载手填示例」可看一组独立的 75% 快照。预算 10,000、当前持有 9,000 时，这组快照对应目标 7,500，当前比目标多 1,500。
 
 **[查看 35 币真实现货复盘](docs/spot-case.zh-CN.md)** · 相比满仓，35 个币的回撤都降低了。换成固定 70% 作对照，只有 2 个同时改善了收益和回撤。
 
-[![真实 BTC/ETH 对照：持有、免费仓位、Overlay](docs/demo.zh-CN.png)](https://jianweiweng05.github.io/qsx-crypto-risk-planner/zh.html#replay)
+[![真实 BTC/ETH 对照：持有、免费仓位、Overlay](docs/demo.zh-CN.png)](https://jianweiweng05.github.io/qsx-crypto-risk-planner/zh.html#dailyAllocation)
 
 主图与 [QSX 官网今日仓位](https://www.quantscopex.com/zh/position?utm_source=github&utm_medium=referral&utm_campaign=crypto_risk_planner&utm_content=planner_readme) 使用同一份 2024 年至 2026 年 10 月 BTC/ETH 公开历史。Overlay 是独立付费模型，这里只展示延后的月末净值和汇总指标，不发布付费仓位或实时信号。
 
@@ -21,6 +21,8 @@
 没有足够的数据，或缺失币种可能改变是否过半的结论时，明确退回 BTC 单线规则。宽度不含 BTC；候选最多 30 个，至少 5 个有效且有效比例不低于 80%。CSV 可含最多 61 个币（含 BTC），首次出现的前 30 个非 BTC 代码作为宽度样本，其余币也可选择单独回测。优先选独立、流动性较好的币，排除稳定币、包装币和杠杆代币。
 
 可以手填同一个收盘时点的 BTC 收盘价、200 日线和市场宽度，也可以导入 `date,symbol,close` CSV。用已收盘的 UTC 日线，每币至少 200 个连续日收盘价，BTC 行用 `BTC`。示例是**合成数据**，不是当前行情。第一版不内置实时数据源，旧数据会显示日期及提示。下载仓库后直接打开 `index.html` 也能运行。
+
+**下载后怎么看每日仓位：** 解压，双击 `zh.html`，首屏会尝试读取 GitHub 的最新已核实免费仓位。不必打开官网。断网或数据未更新时，页面只展示最近保存的数据并标注日期；自测和 CSV 仍然可用。
 
 ## 本地跑回测
 

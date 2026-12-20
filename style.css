@@ -21,3 +21,9 @@
 .evidence-note{margin-bottom:0}
 #calculator [data-series=breadth]{color:#92bcff}#calculator [data-series=hold]{color:#f6c987}#calculator [data-series=fixed]{color:#c8a9ff}
 @media(max-width:400px){.history-table.scroll :is(th,td):first-child{width:31%}.history-table.scroll :is(th,td){font-size:.76rem}}
+#dailyAllocation{border-color:#3b806e;background:#132a31}
+#dailyAllocation .brand{margin:0 0 .45rem}
+.daily-reading{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .9rem}
+#dailyValue{font-size:clamp(2.65rem,10vw,4rem);line-height:1.05;margin-left:0}
+#dailyStatus{font-weight:650}
+#dailyRefresh:disabled{opacity:.65;cursor:wait}

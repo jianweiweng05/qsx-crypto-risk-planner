@@ -136,3 +136,18 @@ test('BTC/ETH comparison publishes only three aligned month-end NAV histories an
  }
  assert.equal(d.metrics.overlay.drawdown.toFixed(2),'-25.08');
 });
+
+test('daily snapshots follow the 12:00 UTC cut and reject invalid or future records',()=>{
+ const {latestClosedNoon,validSnapshot}=require('./daily.js');
+ const before=Date.parse('2026-12-21T11:59:59Z'), after=before+1000;
+ assert.equal(latestClosedNoon(before),'2026-12-20');
+ assert.equal(latestClosedNoon(after),'2026-12-21');
+ const d={schema:1,asOf:'2026-12-21',exposure:75,reason:'breadth-weak'};
+ assert.equal(validSnapshot(d,before),false);
+ assert.equal(validSnapshot(d,after),true);
+ assert.equal(validSnapshot({...d,asOf:'2026-02-30'},after),false);
+ assert.equal(validSnapshot({...d,exposure:50},after),false);
+ const data=require('./daily-allocation.json');
+ const js=fs.readFileSync(__dirname+'/daily-snapshot.js','utf8').trim();
+ assert.deepEqual(JSON.parse(js.slice('globalThis.QSXDailySnapshot = '.length,-1)),data);
+});
