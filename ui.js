@@ -22,7 +22,7 @@ function setLanguageLink(){
     if(comparison.symbol!=='BTC')u.searchParams.set('demoAsset',comparison.symbol);
     if(renderedFixed!==70)u.searchParams.set('demoFixed',String(renderedFixed));
   }
-  if(location.hash==='#replay')u.hash='#replay';
+  if(['#replay','#calculator'].includes(location.hash))u.hash=location.hash;
   link.href=u.href;
 }
 setLanguageLink();
@@ -39,7 +39,8 @@ el('footerOverlay').href=footerOverlay.href;
 const footerDual=trackedLink('/model-portfolios','product_footer');
 footerDual.hash='delivery-sample';
 el('footerDual').href=footerDual.href;
-const paths={breadth:['#74e6c2','MA200 + breadth','200 日线＋宽度'],ma:['#92bcff','MA200 only','纯 200 日线'],hold:['#f6c987','Buy & hold','持有'],fixed:['#c8a9ff','Fixed exposure','固定仓位']};
+const paths={breadth:['#92bcff','Free Allocation','免费仓位'],hold:['#f6c987','Buy & hold','持有'],fixed:['#c8a9ff','Fixed exposure','固定仓位']};
+const replaySection=el('calculator')||el('replay');
 function chartLabels(svg,min,max,left,right){
   const ns='http://www.w3.org/2000/svg';
   for(const [value,x,y,anchor] of [[max.toFixed(2),14,12,'start'],[min>0&&min<.01?min.toPrecision(3):min.toFixed(2),14,177,'start'],[left,12,198,'start'],[right,588,198,'end']]){
@@ -54,7 +55,7 @@ function showReplay(data, demo) {
   el('download').disabled=false;
   const start=data.series[0].date, end=data.series.at(-1).date;
   el('replayNote').textContent=(demo?L('Synthetic example, not actual market history. ','合成示例，不是真实行情。'):activeFeed?activeFeed+' · ':L('CSV input. ','自选 CSV。'))+data.symbol+' · '+start+' → '+end;
-  el('replay').hidden=false;
+  replaySection.hidden=false;
   const ns='http://www.w3.org/2000/svg', svg=el('curve'), tbody=el('rows');
   svg.replaceChildren();tbody.replaceChildren();
   const sample=[{hold:1,ma:1,breadth:1,fixed:1},...data.series];
@@ -73,12 +74,12 @@ function showReplay(data, demo) {
   chartLabels(svg,min,max,start,end);
 }
 function hideReplay(){
-  el('replay').hidden=true;
+  replaySection.hidden=true;
   comparison=null;activeCSV=null;activeSynthetic=false;
   setLanguageLink();
   if(el('spotCase'))el('spotCase').hidden=true;
   el('download').disabled=true;
-  el('overlayAvailability').hidden=true;
+  if(el('overlayAvailability'))el('overlayAvailability').hidden=true;
   setResultLinks('');
 }
 function options(id, names, initial){
@@ -104,17 +105,17 @@ function setResultLinks(symbol){
 function updateBacktest(){
   const symbol=el('asset').value;
   if(el('spotCase'))el('spotCase').hidden=true;
-  el('overlayAvailability').hidden=true;
+  if(el('overlayAvailability'))el('overlayAvailability').hidden=true;
   try {
     const fixed=el('fixedPct');
     if(fixed.value===''||!fixed.checkValidity())throw Error(L('Enter a fixed exposure from 0 to 100%.','请输入 0 到 100 之间的固定仓位。'));
     showReplay(QSX.backtestCSV(activeCSV,new Date(),.001,symbol,Number(fixed.value)),activeSynthetic);
     setResultLinks(symbol);
     el('error').textContent='';
-    if(overlayMap.has(symbol)){
+    if(el('overlayAsset') && overlayMap.has(symbol)){
       el('overlayAsset').value=symbol;updateOverlay();
-      el('overlayAvailability').hidden=true;
-    }else{
+      if(el('overlayAvailability'))el('overlayAvailability').hidden=true;
+    }else if(el('overlayAvailability')){
       el('overlayAvailability').textContent=L('The public Overlay snapshot does not cover ','本期 Overlay 公开存档未覆盖 ')+symbol+L('. Below you can view a different coin.','；下方仍可查看其他币种。');
       el('overlayAvailability').hidden=false;
     }
@@ -125,7 +126,7 @@ function updateBacktest(){
   setLanguageLink();
 }
 function loadBacktest(csv, synthetic, feed, initial='BTC'){
-  activeCSV=csv;activeSynthetic=synthetic;activeFeed=feed;el('replay').hidden=false;
+  activeCSV=csv;activeSynthetic=synthetic;activeFeed=feed;replaySection.hidden=false;
   const names=QSX.symbolsCSV(csv);
   options('asset',names,names.includes(initial)?initial:'BTC');
   updateBacktest();
@@ -134,10 +135,10 @@ el('asset').addEventListener('change',updateBacktest);
 el('fixedPct').addEventListener('change',()=>{if(activeCSV)updateBacktest();});
 const overlayMap=new Map(overlayPublic.assets.map(x=>[x.asset,x]));
 const preferred=['BTC','ETH','SOL','BNB','XRP','DOGE','ADA','TRX','ZEC'];
-options('overlayAsset',[...preferred.filter(x=>overlayMap.has(x)), ...[...overlayMap.keys()].filter(x=>!preferred.includes(x)).sort()],'BTC');
+if(el('overlayAsset'))options('overlayAsset',[...preferred.filter(x=>overlayMap.has(x)), ...[...overlayMap.keys()].filter(x=>!preferred.includes(x)).sort()],'BTC');
 const overlayNames=[[L('Overlay','Overlay 仓位风控'),'#74e6c2',2,3],[L('Buy & hold','持有'),'#f6c987',0,1]];
 function updateOverlay(){
-  const a=overlayMap.get(el('overlayAsset').value);
+  const a=overlayMap.get(el('overlayAsset')?.value);
   if(!a)return;
   const url=trackedLink('/tools','public_archive_panel',a.asset);url.hash='frozen-evidence';
   const latest=el('overlayLink'), archive=el('overlayArchive');
@@ -167,7 +168,7 @@ function updateOverlay(){
   }
   chartLabels(svg,min,max,a.points[0][0],a.points.at(-1)[0]);
 }
-el('overlayAsset').addEventListener('change',updateOverlay);
+el('overlayAsset')?.addEventListener('change',updateOverlay);
 updateOverlay();
 el('download').addEventListener('click',()=>{
   if(!comparison)return;
@@ -262,4 +263,52 @@ addEventListener('pageshow',event=>{
     updateOverlay();
   },0);
 });
-if(location.hash==='#replay')requestAnimationFrame(()=>el('replay').scrollIntoView());
+if(['#replay','#calculator'].includes(location.hash))requestAnimationFrame(()=>document.querySelector(location.hash)?.scrollIntoView());
+
+// The public BTC/ETH comparison is a single frozen website study, not joined to user CSV data.
+function showPublicStudy(data) {
+  const svg=el('historyCurve'), ns='http://www.w3.org/2000/svg';
+  const create=(tag,attrs,parent=svg)=>{
+    const n=document.createElementNS(ns,tag);
+    for(const [key,value] of Object.entries(attrs))n.setAttribute(key,value);
+    parent.append(n);return n;
+  };
+  const methods=[
+    ['hold',L('Buy & hold','直接持有'),'#f6c987','5 4'],
+    ['free',L('Free Allocation','免费仓位'),'#92bcff',''],
+    ['overlay','Overlay','#74e6c2','']
+  ];
+  const t=d=>Date.parse(d+'T00:00:00Z');
+  const x=d=>43+539*(t(d)-t(data.start))/(t(data.end)-t(data.start));
+  const values=Object.values(data.series).flatMap(a=>a.map(([,v])=>v));
+  const step=50, lo=Math.floor(Math.min(...values)/step)*step, hi=Math.ceil(Math.max(...values)/step)*step;
+  const y=v=>188-164*(v-lo)/(hi-lo);
+  for(let tick=lo;tick<=hi;tick+=step){
+    create('line',{x1:43,x2:582,y1:y(tick),y2:y(tick),stroke:tick===100?'#667a90':'#293c51','stroke-dasharray':tick===100?'4 4':''});
+    create('text',{x:34,y:y(tick)+4,'text-anchor':'end',fill:'#adbed0','font-size':13}).textContent=String(tick);
+  }
+  for(const d of ['2024-01-01','2025-01-01','2026-01-01',data.end]){
+    const last=d===data.end;
+    create('text',{x:x(d),y:208,'text-anchor':last?'end':'start',fill:'#adbed0','font-size':14}).textContent=last?d.slice(0,7):d.slice(0,4);
+  }
+  const legend=el('historyLegend'), rows=el('historyRows');
+  for(const [key,name,color,dash] of methods){
+    const li=document.createElement('li');
+    const swatch=document.createElement('span');swatch.className=dash?'dash':'solid';swatch.style.color=color;
+    swatch.setAttribute('aria-hidden','true');
+    li.append(swatch,document.createTextNode(name));legend.append(li);
+    create('polyline',{points:data.series[key].map(([d,v])=>x(d).toFixed(2)+','+y(v).toFixed(2)).join(' '),stroke:color,'stroke-width':key==='overlay'?3:2.4,'stroke-dasharray':dash,fill:'none','stroke-linejoin':'round'});
+    const tr=document.createElement('tr'), th=document.createElement('th');
+    th.scope='row';th.textContent=name;th.style.color=color;tr.append(th);
+    const {total,drawdown,calmar}=data.metrics[key];
+    for(const value of [(total>=0?'+':'')+total.toFixed(2)+'%',drawdown.toFixed(2)+'%',calmar.toFixed(2)]){
+      const td=document.createElement('td');td.textContent=value;tr.append(td);
+    }
+    rows.append(tr);
+  }
+  el('historyPeriod').textContent=L('2024-01-01 to ','2024-01-01 至 ')+data.end+L(' · BTC/ETH start at 50/50 · Starting value 100',' · BTC/ETH 起始各半 · 净值起点 100');
+  const subscribe=trackedLink('/tools','comparison_subscribe');subscribe.hash='overlay-subscription';
+  el('historySubscribe').href=subscribe.href;
+  el('historySite').href=trackedLink('/position','comparison_today').href;
+}
+if(el('historyCurve') && typeof positionPublic!=='undefined')showPublicStudy(positionPublic);

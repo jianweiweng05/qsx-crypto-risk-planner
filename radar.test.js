@@ -117,3 +117,22 @@ test('the disclosed demo comparison names the only dual improvement at a fixed 7
  });
  assert.deepEqual(wins,['BTC']);
 });
+
+test('BTC/ETH comparison publishes only three aligned month-end NAV histories and metrics',()=>{
+ const js=fs.readFileSync(__dirname+'/position-public.js','utf8').trim();
+ const d=JSON.parse(js.slice('const positionPublic = '.length,-1));
+ assert.deepEqual(Object.keys(d),['start','end','series','metrics']);
+ assert.deepEqual(Object.keys(d.series),['hold','free','overlay']);
+ assert.deepEqual(Object.keys(d.metrics),Object.keys(d.series));
+ assert.equal(d.start,'2023-12-31');assert.equal(d.end,'2026-10-31');
+ for(const key of Object.keys(d.series)){
+  const a=d.series[key],m=d.metrics[key];
+  assert.deepEqual(Object.keys(m),['total','calmar','drawdown']);
+  assert.equal(a.length,35);assert.deepEqual(a[0],[d.start,100]);assert.equal(a.at(-1)[0],d.end);
+  assert.deepEqual(a.map(([day])=>day),d.series.hold.map(([day])=>day));
+  assert.ok(a.every(([day,nav],i)=>nav>0&&Number.isFinite(nav)&&(!i||day>a[i-1][0])));
+  assert.ok(Math.abs(a.at(-1)[1]-100-m.total)<.001);
+  assert.ok(Number.isFinite(m.calmar)&&m.drawdown<0);
+ }
+ assert.equal(d.metrics.overlay.drawdown.toFixed(2),'-25.08');
+});
