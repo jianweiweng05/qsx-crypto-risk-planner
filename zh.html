@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QSX 加密仓位风控</title>
 <meta name="description" content="同图比较 BTC/ETH 持有、免费仓位与 Overlay 的历史收益和回撤。支持在浏览器本地导入 CSV 自测。">
-<link rel="stylesheet" href="style.css?v=20261221downside"><script src="radar.js" defer></script><script src="demo.js" defer></script><script src="overlay-public.js?v=20261212" defer></script><script src="position-public.js?v=20261221" defer></script><script src="ui.js?v=20261221downside" defer></script><script src="daily-snapshot.js" defer></script><script src="daily.js?v=20261221downside" defer></script></head>
+<link rel="stylesheet" href="style.css?v=20261221downside"><script src="radar.js" defer></script><script src="demo.js" defer></script><script src="overlay-public.js?v=20261212" defer></script><script src="position-public.js?v=20261221" defer></script><script src="ui.js?v=20261221combo" defer></script><script src="daily-snapshot.js" defer></script><script src="daily.js?v=20261221downside" defer></script></head>
 <body><main>
 <header class="mini-header"><span class="brand">QUANTSCOPEX</span><a href="index.html" id="cn" lang="en">English</a></header>
 <section id="dailyAllocation" aria-labelledby="dailyHeading">
@@ -11,7 +11,7 @@
 <p class="daily-kicker">每日免费仓位 · BTC / ETH</p>
 <div class="daily-reading"><strong id="dailyValue">—</strong><div aria-live="polite"><div id="dailyStatus">正在读取已核实仓位</div><div id="dailyReason" class="muted"></div></div></div>
 <p id="dailyMeaning" class="allocation-meaning">这里的比例只针对你划给加密资产的预算。</p><p class="muted" id="dailyDate"></p>
-<div class="history-actions"><a class="primary-link" href="#replay">看历史对照</a><button type="button" id="dailyRefresh">重试</button></div>
+<div class="history-actions"><a class="primary-link" href="#replay">看历史对照</a><button type="button" id="dailyRefresh">重试</button><a id="comboEntry" href="portfolio.zh.html">测测我的组合</a></div>
 </section>
 <section id="replay" aria-labelledby="comparisonTitle"><p class="brand">真实历史对照 · BTC / ETH</p>
 <h2 id="comparisonTitle">同一组 BTC/ETH，三种仓位方式</h2>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>测测我的组合 · QSX</title>
+<meta name="description" content="最多选 5 个币，对比同一现货组合加与不加免费仓位风控的历史结果。">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="combo.css?v=1">
+<script src="combo-history.js?v=1" defer></script><script src="combo-engine.js?v=1" defer></script><script src="combo-ui.js?v=1" defer></script>
+</head><body><main>
+<header class="mini-header"><a href="zh.html#dailyAllocation" id="plannerHome">← 每日免费仓位</a><a href="portfolio.html" id="comboLanguage">English</a></header>
+<section class="combo-hero"><p class="brand combo-kicker">QUANTSCOPEX · 免费工具</p><h1>测测我的组合</h1>
+<p>最多选 5 个币，看看同一组合加上免费仓位风控后，历史上少跌了多少。</p>
+<p class="muted">只做现货历史试算。不登录、不连接钱包、不下单。</p></section>
+<section id="portfolioInputs"><h2>选币和比例</h2>
+<form id="comboForm"><div class="combo-fields" id="comboRows"></div>
+<p id="weightTotal" aria-live="polite"></p>
+<div class="combo-actions"><button type="button" id="addCoin">＋加一个币</button><button type="button" id="equalCoins">一键等权</button><button type="button" id="resetCoins">BTC/ETH 示例</button><button type="submit" id="runCombo">计算对照</button></div>
+</form><p class="muted">这里填的是币和币之间的比例。比如 60/40，若免费总仓位是 50%，就是两币各占加密预算的 30% 和 20%，剩下 50% 留现金。</p></section>
+<section id="comboResults"><h2>历史对照</h2><p id="comboStatus" role="status" aria-live="polite"></p><div id="comboOutput">
+<div id="comboLegend" class="combo-legend"></div>
+<svg class="history-chart" id="comboChart" viewBox="0 0 600 228" role="img" aria-label="从 100 起算的历史净值曲线"></svg>
+<div class="combo-table scroll"><table><thead><tr><th scope="col">方法</th><th scope="col">累计收益</th><th scope="col">最大回撤</th><th scope="col">卡玛</th></tr></thead><tbody id="comboMetrics"></tbody></table></div>
+<div id="dualReference" class="combo-reference" hidden></div></div>
+<details class="muted"><summary>数据与计算口径</summary>
+<p>币安 USDT 现货日线。币种权重是起始比例，之后随价格漂移。免费规则只改变持币和现金的总比例，不主动调整币之间的相对数量。两条自选曲线使用相同的价格、日期，按实际成交额计 0.10% 费用；先有历史仓位信号，再成交。现金不计息，未计滑点或订阅费。</p>
+<p>最大回撤按日净值计算，卡玛＝年化收益 ÷ 最大回撤幅度。双币是独立模型的历史结果，不是对自选权重套免费规则。用今天仍在交易的币做历史试算，有幸存者偏差。</p></details></section>
+</main></body></html>

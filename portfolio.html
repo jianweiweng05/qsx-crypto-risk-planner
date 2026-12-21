@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Test my crypto portfolio · QSX</title>
+<meta name="description" content="Test how the same spot portfolio performed with and without the free QSX drawdown rule.">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="combo.css?v=1">
+<script src="combo-history.js?v=1" defer></script><script src="combo-engine.js?v=1" defer></script><script src="combo-ui.js?v=1" defer></script>
+</head><body><main>
+<header class="mini-header"><a href="index.html#dailyAllocation" id="plannerHome">← Daily allocation</a><a href="portfolio.zh.html" id="comboLanguage">中文</a></header>
+<section class="combo-hero"><p class="brand combo-kicker">QUANTSCOPEX · FREE TOOL</p><h1>Test my crypto portfolio</h1>
+<p>Pick up to five coins. See what happened to the same portfolio with and without the free risk rule.</p>
+<p class="muted">Spot only. No account, wallet or trades. This is a historical simulation, not investment advice.</p></section>
+<section id="portfolioInputs"><h2>Choose coins and weights</h2>
+<form id="comboForm"><div class="combo-fields" id="comboRows"></div>
+<p id="weightTotal" aria-live="polite"></p>
+<div class="combo-actions"><button type="button" id="addCoin">+ Add a coin</button><button type="button" id="equalCoins">Equal weights</button><button type="button" id="resetCoins">BTC/ETH example</button><button type="submit" id="runCombo">Run comparison</button></div>
+</form><p class="muted">Weights are within the crypto part of your budget. At 50% total exposure, a 60/40 mix means 30% / 20% in coins and 50% in cash.</p></section>
+<section id="comboResults"><h2>Historical comparison</h2><p id="comboStatus" role="status" aria-live="polite"></p><div id="comboOutput">
+<div id="comboLegend" class="combo-legend"></div>
+<svg class="history-chart" id="comboChart" viewBox="0 0 600 228" role="img" aria-label="Historical equity curves rebased to 100"></svg>
+<div class="combo-table scroll"><table><thead><tr><th scope="col">Method</th><th scope="col">Return</th><th scope="col">Max DD</th><th scope="col">Calmar</th></tr></thead><tbody id="comboMetrics"></tbody></table></div>
+<div id="dualReference" class="combo-reference" hidden></div></div>
+<details class="muted"><summary>How this comparison works</summary>
+<p>Binance spot USDT daily closes. Coin weights set the initial mix; the mix drifts with prices. The free rule changes total crypto versus cash, not the relative coin quantities. Both user curves share prices, dates and the 0.10% fee on traded value. The historical free rule was determined before execution; cash earns no interest. No slippage or subscription fees are included.</p>
+<p>Drawdown uses daily equity and Calmar is annualized return divided by the maximum drawdown. The BTC/ETH model is its own historical model, not the free rule for your custom weights. Today’s surviving coins are not a representative sample of the historic market.</p></details></section>
+</main></body></html>

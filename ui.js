@@ -27,6 +27,12 @@ function setLanguageLink(){
   link.href=u.href;
 }
 setLanguageLink();
+if(el('comboEntry')&&['score','readme','arranged'].includes(via)){
+  const u=new URL(el('comboEntry').href);
+  u.searchParams.set('via',via);
+  el('comboEntry').href=u.href;
+}
+
 addEventListener('hashchange',setLanguageLink);
 function trackedLink(path, slot, asset){
   const url=new URL(root+(zh?'/zh':'')+path);
