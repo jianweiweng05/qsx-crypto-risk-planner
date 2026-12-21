@@ -302,7 +302,24 @@ function showPublicStudy(data) {
     li.append(swatch,document.createTextNode(name));legend.append(li);
     create('polyline',{points:data.series[key].map(([d,v])=>x(d).toFixed(2)+','+y(v).toFixed(2)).join(' '),stroke:color,'stroke-width':key==='overlay'?3:2.4,'stroke-dasharray':dash,fill:'none','stroke-linejoin':'round'});
     const tr=document.createElement('tr'), th=document.createElement('th');
-    th.scope='row';th.textContent=name;th.style.color=color;tr.append(th);
+    th.scope='row';th.style.color=color;tr.append(th);
+    if(key==='overlay'){
+      const link=document.createElement('a'), icon=document.createElement('span');
+      const url=trackedLink('/tools','overlay_table','BTC');url.hash='historical-delivery';
+      link.href=url.href;link.className='overlay-table-link';
+      link.setAttribute('aria-label',L('Overlay: see the delivery sample','Overlay：查看官网交付样例'));
+      icon.textContent='↗';icon.className='overlay-link-icon';icon.setAttribute('aria-hidden','true');
+      const label=document.createElement('span');label.className='overlay-link-label';label.textContent=name;
+      link.append(label,icon);th.append(link);
+      if('IntersectionObserver' in window&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const observer=new IntersectionObserver(([entry])=>{
+          if(!entry.isIntersecting)return;
+          link.classList.add('show-hint');
+          observer.disconnect();
+        },{threshold:.7});
+        observer.observe(link);
+      }
+    }else th.textContent=name;
     const {total,drawdown,calmar}=data.metrics[key];
     for(const value of [(total>=0?'+':'')+total.toFixed(2)+'%',drawdown.toFixed(2)+'%',calmar.toFixed(2)]){
       const td=document.createElement('td');td.textContent=value;tr.append(td);
@@ -310,8 +327,6 @@ function showPublicStudy(data) {
     rows.append(tr);
   }
   el('historyPeriod').textContent=L('2024-01-01 to ','2024-01-01 至 ')+data.end+L(' · BTC/ETH start at 50/50 · Starting value 100',' · BTC/ETH 起始各半 · 净值起点 100');
-  const subscribe=trackedLink('/tools','overlay_delivery','BTC');subscribe.hash='historical-delivery';
-  el('historySubscribe').href=subscribe.href;
 
 }
 if(el('historyCurve') && typeof positionPublic!=='undefined')showPublicStudy(positionPublic);
