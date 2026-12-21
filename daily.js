@@ -32,12 +32,16 @@
     if(!value){
       el('dailyStatus').textContent=L('暂无已核实仓位','No verified allocation available');
       el('dailyValue').textContent='—';el('dailyReason').textContent='';
+      el('dailyMeaning').textContent=L('百分比只针对你划给加密资产的预算。','The percentage applies only to your crypto budget.');
+      el('dailyRefresh').hidden=false;
       el('dailyDate').textContent=L('联网后可刷新，或用下方计算器自行计算。','Refresh when connected or calculate below.');
       return;
     }
     const fresh=fromFeed&&value.asOf===latestClosedNoon();
     el('dailyStatus').textContent=fresh?L('最新已收盘','Latest completed close'):L('上次已核实仓位','Last verified allocation');
     el('dailyValue').textContent=value.exposure+'%';
+    el('dailyMeaning').textContent=L('加密预算里：'+value.exposure+'% 持币，'+(100-value.exposure)+'% 留现金。', 'Of your crypto budget: '+value.exposure+'% invested, '+(100-value.exposure)+'% kept in cash.');
+    el('dailyRefresh').hidden=fresh;
     el('dailyReason').textContent=REASONS[value.reason][cn?1:2];
     el('dailyDate').textContent=value.asOf+' · '+L('北京时间 20:00 数据截点','12:00 UTC data cutoff')+(fresh?'':L(' · 并非新一期',' · not a newly verified update'));
   }

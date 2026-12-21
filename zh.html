@@ -2,33 +2,34 @@
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QSX 加密仓位风控</title>
 <meta name="description" content="同图比较 BTC/ETH 持有、免费仓位与 Overlay 的历史收益和回撤。支持在浏览器本地导入 CSV 自测。">
-<link rel="stylesheet" href="style.css?v=20261221daily"><script src="radar.js" defer></script><script src="demo.js" defer></script><script src="overlay-public.js?v=20261212" defer></script><script src="position-public.js?v=20261221" defer></script><script src="ui.js?v=20261221" defer></script><script src="daily-snapshot.js" defer></script><script src="daily.js" defer></script></head>
+<link rel="stylesheet" href="style.css?v=20261221simple"><script src="radar.js" defer></script><script src="demo.js" defer></script><script src="overlay-public.js?v=20261212" defer></script><script src="position-public.js?v=20261221" defer></script><script src="ui.js?v=20261221simple" defer></script><script src="daily-snapshot.js" defer></script><script src="daily.js?v=20261221simple" defer></script></head>
 <body><main>
-<header><p class="brand">QUANTSCOPEX / 免费开源工具</p><h1>QSX 加密仓位风控</h1><p class="lede">用仓位管回撤：币留多少，现金留多少？</p><p>先看同一组真实历史里三种方法的差别，再用自己的数据回测。不登录、不上传、不自动交易。</p><a href="index.html" id="cn" lang="en">English</a> <a class="try" href="#replay">看真实历史对照 ↓</a></header>
+<header class="mini-header"><span class="brand">QUANTSCOPEX</span><a href="index.html" id="cn" lang="en">English</a></header>
 <section id="dailyAllocation" aria-labelledby="dailyHeading">
-<p class="brand">免费开源模型</p><h2 id="dailyHeading">每日免费仓位</h2>
+<h1 id="dailyHeading">每日免费仓位</h1>
 <div class="daily-reading"><strong id="dailyValue">—</strong><div aria-live="polite"><div id="dailyStatus">正在读取已核实仓位</div><div id="dailyReason" class="muted"></div></div></div>
-<p class="muted" id="dailyDate"></p>
-<div class="history-actions"><a class="primary-link" href="#replay">看历史对照 ↓</a><button type="button" id="dailyRefresh">刷新仓位</button></div>
-<p class="muted evidence-note">联网打开即可读取 GitHub 上的免费结果，不用登录 QSX。仅针对你自己的加密预算，不是实盘订单。</p></section>
+<p id="dailyMeaning" class="allocation-meaning">这里的比例只针对你划给加密资产的预算。</p><p class="muted" id="dailyDate"></p>
+<div class="history-actions"><a class="primary-link" href="#replay">看历史对照</a><button type="button" id="dailyRefresh">重试</button></div>
+</section>
 <section id="replay" aria-labelledby="comparisonTitle"><p class="brand">真实历史对照 · BTC / ETH</p>
-<h2 id="comparisonTitle">持有、免费仓位和 Overlay，放在一张图里</h2>
+<h2 id="comparisonTitle">同一组 BTC/ETH，三种仓位方式</h2>
 <p class="muted" id="historyPeriod">2024 年起 · BTC/ETH 起始各半 · 净值从 100 开始</p>
 <ul class="legend" id="historyLegend" aria-label="净值曲线图例"></ul>
 <svg class="history-chart" id="historyCurve" viewBox="0 0 600 218" role="img" aria-label="BTC/ETH 历史净值：直接持有、免费仓位、Overlay"></svg>
 <div class="scroll history-table"><table><thead><tr><th>方法</th><th>累计收益</th><th>最大回撤</th><th>卡玛<sup>*</sup></th></tr></thead><tbody id="historyRows"></tbody></table></div>
-<p class="value-note"><b>免费仓位管的是总仓位。</b> Overlay 是另一套仓位模型，订阅后可看支持币种的每日仓位和更新，不用自己准备数据。</p>
-<div class="history-actions"><a class="primary-link" id="historySubscribe" href="https://www.quantscopex.com/zh/tools#overlay-subscription">查看 Overlay 订阅 · $79/月 →</a><a id="historySite" href="https://www.quantscopex.com/zh/position">去官网看今日仓位 →</a></div>
+<p class="value-note">这段回测里，免费规则比持有少回撤；Overlay 的回撤更小。付费版每天提供支持币种的仓位参考，不用自己准备数据。</p>
+<div class="history-actions"><a class="primary-link" id="historySubscribe" href="https://www.quantscopex.com/zh/tools?asset=BTC#historical-delivery">看 Overlay 每天交付什么</a><span class="muted">$79/月</span></div>
 <p class="muted evidence-note">同一组现货价格、相同区间，按成交金额计 0.10% 手续费，不含订阅费。曲线按月末展示，回撤按完整日序列计算。*卡玛＝年化收益÷最大回撤。历史回测，不是实盘；不公开 Overlay 算法或仓位。</p></section><section><details><summary><b>免费仓位是怎么算的？</b></summary><p>BTC 的 200 日均线先判断大方向；市场宽度再看上涨是不是只有 BTC 在撑。两者结合，是为了区分 BTC 一枝独秀和多数币一起走强。</p><ul><li><b>50%</b>：BTC 在均线下方或刚好在均线上。</li><li><b>75%</b>：BTC 在均线上方，但不到一半候选币站上自己的 200 日线，且数据足以确认偏弱。</li><li><b>100%</b>：BTC 在均线上方，且未确认宽度偏弱；宽度数据不足也按 BTC 单线算。</li></ul><p class="muted">调整的是币与现金的比例，不改变币之间的分配。下方可用自己的数据验证。</p></details></section>
+<div class="advanced-wrap"><details id="advancedTools"><summary><b>高级工具：试算、回测与 CSV</b></summary>
 <section aria-labelledby="results"><div class="status" id="status" role="status">合成历史示例，不是实时行情</div><h2 id="results">自测仓位 <strong id="exposure">—</strong></h2><p id="why"></p><div class="grid"><label>我划给币圈的预算 <input type="number" id="budget" min="0" step="any" value="10000"></label><label>目前已投金额 <input type="number" id="holding" min="0" step="any" value="9000"></label></div><p id="money" class="amount">—</p><p class="muted">预算指你划给币圈的钱，不是总资产。计算器不改变币之间的比例。</p></section>
 <section><h2>用自己的数据</h2><div class="buttons"><button id="demo">加载手填示例</button><button id="backDemo">跑示例回测</button><label class="file">导入价格 CSV <input type="file" id="csv" accept=".csv,text/csv"></label></div><p class="muted">文件只在浏览器内读取。请用同一 UTC 截止时点的已收盘日线。</p>
 <details><summary>或者手填市场数据</summary><div class="grid"><label>BTC 收盘价 <input id="price" type="number" min="0" step="any"></label><label>BTC 200 日均价 <input id="ma" type="number" min="0" step="any"></label><label>站上各自 200 日线的币数 <input id="above" type="number" min="0" max="30"></label><label>有有效数据的币数 <input id="valid" type="number" min="0" max="30"></label><label>候选币数，不含 BTC <input id="eligible" type="number" min="0" max="30"></label></div><button id="apply">计算仓位</button><p class="muted">宽度缺失或无法判定时退回 BTC 单线规则。手填数据不会被标成实时数据。</p></details><p id="error" role="alert"></p></section>
 <section id="calculator" hidden><h2>用自己的数据回测</h2>
 <label>选择回测币种 <select id="asset"></select></label><label>固定基准仓位（%） <input id="fixedPct" type="number" min="0" max="100" step="0.1" value="70"></label><p id="replayNote" class="muted"></p><svg id="curve" viewBox="0 0 600 200" role="img" aria-label="三条净值线：免费仓位、持有和固定仓位"></svg>
 <div class="scroll"><table><thead><tr><th>方法</th><th>累计收益</th><th>最大回撤</th></tr></thead><tbody id="rows"></tbody></table></div>
-<div class="result-links"><a id="resultOverlay" hidden>看同币 Overlay 历史对照</a><div id="dualLine"><a id="resultDual" hidden aria-describedby="dualRisk">看 BTC/ETH 交付样例 · $149/月含 Overlay</a><small id="dualRisk">双币可能净空，现货不能原样复制。</small></div></div>
+
 <p id="spotCase" class="muted" hidden>这是单币自测，不与上面的真实 Overlay 历史混画。<br><a href="https://github.com/jianweiweng05/qsx-crypto-risk-planner/blob/main/docs/spot-case.zh-CN.md">固定 70% 会不会更简单？看 35 个币的真实现货复盘 →</a></p>
 <button type="button" id="download">导出回测 CSV（兼容官网）</button>
 <p class="muted">官网完整评估需至少 365 个重叠收益日。210 行合成示例只能做初步演示。固定基准按你输入的比例每日再平衡，默认 70% 只是对照，不是推荐。</p><p class="muted">用已收盘 UTC 日线生成信号，下一日收盘成交，按实际成交额收 0.10% 手续费，不计滑点和现金利息。每次回测一个所选币种，市场信号仍以 BTC 和宽度为锚。宽度成分以输入 CSV 为准，不等同于历史全市场，结果不是实盘。</p></section>
-<section><h2>QuantScopeX 官网 <small>付费产品</small></h2><div class="grid"><a id="footerOverlay" href="https://www.quantscopex.com/zh/tools#overlay-subscription">Overlay 仓位风控 · 用独立模型管理你现有组合的总仓位 →</a><a id="footerDual" href="https://www.quantscopex.com/zh/model-portfolios#delivery-sample">BTC/ETH 双币组合 · 独立的双币配置模型 →</a></div></section>
+</details></div>
 <footer>仅供研究，不执行交易，不提供个性化建议，不保证避免亏损。</footer></main></body></html>

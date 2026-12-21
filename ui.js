@@ -6,7 +6,8 @@ const L = (en,cn) => zh ? cn : en;
 let view, comparison, activeCSV, activeSynthetic, activeFeed;
 const root='https://www.quantscopex.com';
 const hosted=location.origin==='https://jianweiweng05.github.io'&&location.pathname.startsWith('/qsx-crypto-risk-planner/');
-const fromScore=hosted&&new URLSearchParams(location.search).get('via')==='score';
+const via=new URLSearchParams(location.search).get('via');
+const fromScore=hosted&&via==='score';
 // Remember only whether this entry needs fresh user input after a reload.
 // Do not store file contents, filenames, prices, budget or holdings.
 function needsInput(value){
@@ -16,13 +17,13 @@ let inputRevision=0, renderedFixed;
 function setLanguageLink(){
   const link=el('cn');
   const u=new URL(zh?'index.html':'zh.html',document.baseURI);
-  if(fromScore)u.searchParams.set('via','score');
+  if(['score','readme','arranged'].includes(via))u.searchParams.set('via',via);
   // Only pass public synthetic controls between the language pages.
   if(activeSynthetic && comparison){
     if(comparison.symbol!=='BTC')u.searchParams.set('demoAsset',comparison.symbol);
     if(renderedFixed!==70)u.searchParams.set('demoFixed',String(renderedFixed));
   }
-  if(['#replay','#calculator'].includes(location.hash))u.hash=location.hash;
+  if(['#dailyAllocation','#replay','#calculator','#advancedTools'].includes(location.hash))u.hash=location.hash;
   link.href=u.href;
 }
 setLanguageLink();
@@ -30,15 +31,15 @@ addEventListener('hashchange',setLanguageLink);
 function trackedLink(path, slot, asset){
   const url=new URL(root+(zh?'/zh':'')+path);
   if(asset)url.searchParams.set('asset',asset);
-  if(hosted)for(const [k,v] of Object.entries({utm_source:'github',utm_medium:'referral',utm_campaign:'crypto_risk_planner',utm_content:fromScore?'score_'+slot:slot}))url.searchParams.set(k,v);
+  if(hosted)for(const [k,v] of Object.entries({utm_source:'github',utm_medium:'referral',utm_campaign:'crypto_risk_planner',utm_content:fromScore?'score_'+slot:via==='readme'?'readme_'+slot:via==='arranged'?'arranged_'+slot:slot}))url.searchParams.set(k,v);
   return url;
 }
 const footerOverlay=trackedLink('/tools','product_footer');
 footerOverlay.hash='overlay-subscription';
-el('footerOverlay').href=footerOverlay.href;
+if(el('footerOverlay'))el('footerOverlay').href=footerOverlay.href;
 const footerDual=trackedLink('/model-portfolios','product_footer');
 footerDual.hash='delivery-sample';
-el('footerDual').href=footerDual.href;
+if(el('footerDual'))el('footerDual').href=footerDual.href;
 const paths={breadth:['#92bcff','Free Allocation','免费仓位'],hold:['#f6c987','Buy & hold','持有'],fixed:['#c8a9ff','Fixed exposure','固定仓位']};
 const replaySection=el('calculator')||el('replay');
 function chartLabels(svg,min,max,left,right){
@@ -89,6 +90,7 @@ function options(id, names, initial){
 }
 function setResultLinks(symbol){
   const latest=el('resultOverlay'), dual=el('resultDual');
+  if(!latest||!dual)return;
   const supported=overlayMap.has(symbol);
   latest.hidden=!supported;
   if(supported){
@@ -263,7 +265,8 @@ addEventListener('pageshow',event=>{
     updateOverlay();
   },0);
 });
-if(['#replay','#calculator'].includes(location.hash))requestAnimationFrame(()=>document.querySelector(location.hash)?.scrollIntoView());
+if(location.hash==='#calculator'&&el('advancedTools'))el('advancedTools').open=true;
+if(['#dailyAllocation','#replay','#calculator','#advancedTools'].includes(location.hash))requestAnimationFrame(()=>document.querySelector(location.hash)?.scrollIntoView());
 
 // The public BTC/ETH comparison is a single frozen website study, not joined to user CSV data.
 function showPublicStudy(data) {
@@ -307,8 +310,8 @@ function showPublicStudy(data) {
     rows.append(tr);
   }
   el('historyPeriod').textContent=L('2024-01-01 to ','2024-01-01 至 ')+data.end+L(' · BTC/ETH start at 50/50 · Starting value 100',' · BTC/ETH 起始各半 · 净值起点 100');
-  const subscribe=trackedLink('/tools','comparison_subscribe');subscribe.hash='overlay-subscription';
+  const subscribe=trackedLink('/tools','overlay_delivery','BTC');subscribe.hash='historical-delivery';
   el('historySubscribe').href=subscribe.href;
-  el('historySite').href=trackedLink('/position','comparison_today').href;
+
 }
 if(el('historyCurve') && typeof positionPublic!=='undefined')showPublicStudy(positionPublic);

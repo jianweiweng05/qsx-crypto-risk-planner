@@ -1,14 +1,14 @@
 # QSX Crypto Risk Planner
 
-**How much of your crypto budget stays invested?**
+**One daily number: how much of your crypto budget stays invested?**
 
-**[Run the free browser demo](https://jianweiweng05.github.io/qsx-crypto-risk-planner/#dailyAllocation)** · [中文在线试用](https://jianweiweng05.github.io/qsx-crypto-risk-planner/zh.html#dailyAllocation) · [中文说明](README.zh-CN.md) · [Sample CSV](examples/synthetic-prices.csv)
+**[See the free daily allocation online](https://jianweiweng05.github.io/qsx-crypto-risk-planner/?via=readme#dailyAllocation)** · [中文在线试用](https://jianweiweng05.github.io/qsx-crypto-risk-planner/zh.html?via=readme#dailyAllocation) · [中文说明](README.zh-CN.md) · [Sample CSV](examples/synthetic-prices.csv)
 
 A transparent, open-source exposure calculator for a spot crypto basket. It shows a **50%, 75%, or 100%** model allocation, why it changed, and how far your current holdings are from that amount. No signup, API key, wallet, leverage, or automatic trading. Your files stay in your browser.
 
 **[35-asset spot case](docs/spot-case.md)** · The rule reduced drawdown versus holding all 35 assets individually. Only 2 also beat a fixed 70% allocation on both return and drawdown.
 
-[![Real BTC/ETH comparison: hold, Free Allocation and Overlay](docs/demo.png)](https://jianweiweng05.github.io/qsx-crypto-risk-planner/#dailyAllocation)
+[![Real BTC/ETH comparison: hold, Free Allocation and Overlay](docs/demo.png)](https://jianweiweng05.github.io/qsx-crypto-risk-planner/?via=readme#dailyAllocation)
 
 The main chart uses the same published 2024–October 2026 BTC/ETH history as [Today’s Allocation on QuantScopeX](https://www.quantscopex.com/position?utm_source=github&utm_medium=referral&utm_campaign=crypto_risk_planner&utm_content=planner_readme). Overlay is a separate paid allocation model; the chart contains only delayed month-end equity and summary metrics, not member positions or live signals.
 
