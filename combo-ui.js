@@ -9,7 +9,7 @@ const fmt=(n,sign=false)=>n===null?'—':(sign&&n>0?'+':'')+n.toFixed(2)+'%';
 const refLabel=T('QSX BTC/ETH model','QSX 双币组合');
 const hosted=location.origin==='https://jianweiweng05.github.io'&&location.pathname.startsWith('/qsx-crypto-risk-planner/');
 const via=new URLSearchParams(location.search).get('via');
-if(['score','readme','arranged'].includes(via))for(const id of ['comboLanguage','plannerHome']){
+if(['score','readme','arranged'].includes(via))for(const id of ['comboLanguage','plannerHome','comboEntry','allocationNext']){
  const url=new URL($(id).href);url.searchParams.set('via',via);$(id).href=url.href;
 }
 function dualLink(){

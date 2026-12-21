@@ -27,10 +27,9 @@ function setLanguageLink(){
   link.href=u.href;
 }
 setLanguageLink();
-if(el('comboEntry')&&['score','readme','arranged'].includes(via)){
-  const u=new URL(el('comboEntry').href);
-  u.searchParams.set('via',via);
-  el('comboEntry').href=u.href;
+if(['score','readme','arranged'].includes(via))for(const id of ['plannerHome','comboEntry','comboNext']){
+  const link=el(id);if(!link)continue;
+  const u=new URL(link.href);u.searchParams.set('via',via);link.href=u.href;
 }
 
 addEventListener('hashchange',setLanguageLink);

@@ -4,6 +4,8 @@
 
 **[See the free daily allocation online](https://jianweiweng05.github.io/qsx-crypto-risk-planner/?via=readme#dailyAllocation)** · [中文在线试用](https://jianweiweng05.github.io/qsx-crypto-risk-planner/zh.html?via=readme#dailyAllocation) · [中文说明](README.zh-CN.md) · [Sample CSV](examples/synthetic-prices.csv)
 
+**[Test My Portfolio](https://jianweiweng05.github.io/qsx-crypto-risk-planner/portfolio.html?via=readme)**: choose 1–5 coins and compare the same mix with and without the free risk rule.
+
 A transparent, open-source exposure calculator for a spot crypto basket. It shows a **50%, 75%, or 100%** model allocation, why it changed, and how far your current holdings are from that amount. No signup, API key, wallet, leverage, or automatic trading. Your files stay in your browser.
 
 **[35-asset spot case](docs/spot-case.md)** · The rule reduced drawdown versus holding all 35 assets individually. Only 2 also beat a fixed 70% allocation on both return and drawdown.

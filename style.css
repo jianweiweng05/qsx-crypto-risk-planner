@@ -56,3 +56,15 @@
  .benchmark-table table{min-width:0;width:100%;table-layout:fixed}
  .benchmark-table :is(th,td){padding:.38rem .12rem;font-size:.7rem;overflow-wrap:anywhere}
 }
+.tool-header{margin:0 0 .65rem}
+.tool-header .mini-header{margin:0 0 .25rem}
+.tool-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:3px;border:1px solid var(--border);border-radius:9px;background:#0b1726;max-width:28rem}
+.tool-switch a{min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 .35rem;text-align:center;border-radius:6px;text-decoration:none;font-size:.88rem;font-weight:650;color:#cad7e8}
+.tool-switch a[aria-current=page]{background:#214443;color:#e2fff4;box-shadow:inset 0 -2px #74dcaf}
+.tool-switch a:not([aria-current=page]):hover{background:#172d42;color:white}
+.tool-switch a:focus-visible,.tool-next a:focus-visible{outline:2px solid #a1dfef;outline-offset:2px}
+.tool-next{margin:.45rem 0 .15rem}
+.tool-next a{min-height:44px;display:inline-flex;align-items:center;color:#a8d9fd;text-underline-offset:.2em}
+.tool-next-return{margin-left:.2rem}
+/* Keep the two-tool header on screen when a shortcut opens today's card. */
+#dailyAllocation{scroll-margin-top:8rem}

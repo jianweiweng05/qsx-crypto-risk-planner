@@ -2,10 +2,11 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Test my crypto portfolio · QSX</title>
 <meta name="description" content="Test how the same spot portfolio performed with and without the free QSX drawdown rule.">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="combo.css?v=1">
-<script src="combo-history.js?v=1" defer></script><script src="combo-engine.js?v=1" defer></script><script src="combo-ui.js?v=1" defer></script>
+<link rel="stylesheet" href="style.css?v=20261221nav"><link rel="stylesheet" href="combo.css?v=1">
+<script src="combo-history.js?v=1" defer></script><script src="combo-engine.js?v=1" defer></script><script src="combo-ui.js?v=2" defer></script>
 </head><body><main>
-<header class="mini-header"><a href="index.html#dailyAllocation" id="plannerHome">← Daily allocation</a><a href="portfolio.zh.html" id="comboLanguage">中文</a></header>
+<header class="tool-header"><div class="mini-header"><span class="brand">QUANTSCOPEX</span><a href="portfolio.zh.html" id="comboLanguage" lang="zh-CN">中文</a></div>
+<nav class="tool-switch" aria-label="Free tools"><a id="plannerHome" href="index.html#dailyAllocation">Daily Allocation</a><a id="comboEntry" href="portfolio.html" aria-current="page">Test My Portfolio</a></nav></header>
 <section class="combo-hero"><p class="brand combo-kicker">QUANTSCOPEX · FREE TOOL</p><h1>Test my crypto portfolio</h1>
 <p>Pick up to five coins. See what happened to the same portfolio with and without the free risk rule.</p>
 <p class="muted">Spot only. No account, wallet or trades. This is a historical simulation, not investment advice.</p></section>
@@ -22,4 +23,5 @@
 <details class="muted"><summary>How this comparison works</summary>
 <p>Binance spot USDT daily closes. Coin weights set the initial mix; the mix drifts with prices. The free rule changes total crypto versus cash, not the relative coin quantities. Both user curves share prices, dates and the 0.10% fee on traded value. The historical free rule was determined before execution; cash earns no interest. No slippage or subscription fees are included.</p>
 <p>Drawdown uses daily equity and Calmar is annualized return divided by the maximum drawdown. The BTC/ETH model is its own historical model, not the free rule for your custom weights. Today’s surviving coins are not a representative sample of the historic market.</p></details></section>
+<p class="tool-next tool-next-return"><a id="allocationNext" href="index.html#dailyAllocation">See today’s allocation and why →</a></p>
 </main></body></html>

@@ -4,6 +4,8 @@
 
 **[免下载看每日免费仓位](https://jianweiweng05.github.io/qsx-crypto-risk-planner/zh.html?via=readme#dailyAllocation)** · [English demo](https://jianweiweng05.github.io/qsx-crypto-risk-planner/?via=readme#dailyAllocation) · [English](README.md) · [示例 CSV](examples/synthetic-prices.csv)
 
+**[测我的组合](https://jianweiweng05.github.io/qsx-crypto-risk-planner/portfolio.zh.html?via=readme)**：自选 1–5 个币，对比这组币直接持有和加免费风控。
+
 输入你自己划给币圈的预算，以及目前已投的金额，工具给出 **50% / 75% / 100%** 的模型仓位、原因和金额差。不领单、不换币、不绑钱包，也不上传文件。默认合成示例末日的模型仓位为 100%。点击「加载手填示例」可看一组独立的 75% 快照。预算 10,000、当前持有 9,000 时，这组快照对应目标 7,500，当前比目标多 1,500。
 
 **[查看 35 币真实现货复盘](docs/spot-case.zh-CN.md)** · 相比满仓，35 个币的回撤都降低了。换成固定 70% 作对照，只有 2 个同时改善了收益和回撤。

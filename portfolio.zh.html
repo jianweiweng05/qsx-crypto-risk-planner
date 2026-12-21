@@ -2,10 +2,11 @@
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>测测我的组合 · QSX</title>
 <meta name="description" content="最多选 5 个币，对比同一现货组合加与不加免费仓位风控的历史结果。">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="combo.css?v=1">
-<script src="combo-history.js?v=1" defer></script><script src="combo-engine.js?v=1" defer></script><script src="combo-ui.js?v=1" defer></script>
+<link rel="stylesheet" href="style.css?v=20261221nav"><link rel="stylesheet" href="combo.css?v=1">
+<script src="combo-history.js?v=1" defer></script><script src="combo-engine.js?v=1" defer></script><script src="combo-ui.js?v=2" defer></script>
 </head><body><main>
-<header class="mini-header"><a href="zh.html#dailyAllocation" id="plannerHome">← 每日免费仓位</a><a href="portfolio.html" id="comboLanguage">English</a></header>
+<header class="tool-header"><div class="mini-header"><span class="brand">QUANTSCOPEX</span><a href="portfolio.html" id="comboLanguage" lang="en">English</a></div>
+<nav class="tool-switch" aria-label="免费工具"><a id="plannerHome" href="zh.html#dailyAllocation">今日仓位</a><a id="comboEntry" href="portfolio.zh.html" aria-current="page">测我的组合</a></nav></header>
 <section class="combo-hero"><p class="brand combo-kicker">QUANTSCOPEX · 免费工具</p><h1>测测我的组合</h1>
 <p>最多选 5 个币，看看同一组合加上免费仓位风控后，历史上少跌了多少。</p>
 <p class="muted">只做现货历史试算。不登录、不连接钱包、不下单。</p></section>
@@ -22,4 +23,5 @@
 <details class="muted"><summary>数据与计算口径</summary>
 <p>币安 USDT 现货日线。币种权重是起始比例，之后随价格漂移。免费规则只改变持币和现金的总比例，不主动调整币之间的相对数量。两条自选曲线使用相同的价格、日期，按实际成交额计 0.10% 费用；先有历史仓位信号，再成交。现金不计息，未计滑点或订阅费。</p>
 <p>最大回撤按日净值计算，卡玛＝年化收益 ÷ 最大回撤幅度。双币是独立模型的历史结果，不是对自选权重套免费规则。用今天仍在交易的币做历史试算，有幸存者偏差。</p></details></section>
+<p class="tool-next tool-next-return"><a id="allocationNext" href="zh.html#dailyAllocation">看今日仓位和原因 →</a></p>
 </main></body></html>
