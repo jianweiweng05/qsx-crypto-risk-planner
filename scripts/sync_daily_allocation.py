@@ -77,6 +77,20 @@ def sync():
     if snapshot is None:
         print("No newly verified current snapshot. Keeping the last verified copy.")
         return
+    prior_file = ROOT / "daily-allocation.json"
+    try:
+        prior = json.loads(prior_file.read_text(encoding="utf-8"))
+        prev_date = (datetime.fromisoformat(snapshot["asOf"]) - timedelta(days=1)).date().isoformat()
+        if isinstance(prior, dict):
+            if prior.get("asOf") == snapshot["asOf"]:
+                prior = prior.get("previous")
+            if isinstance(prior, dict) and prior.get("schema") == 1 and prior.get("asOf") == prev_date and any(
+                (prior.get("exposure"), prior.get("reason")) == verified
+                for verified in MODES.values()
+            ):
+                snapshot["previous"] = {key: prior[key] for key in ("schema", "asOf", "exposure", "reason")}
+    except (FileNotFoundError, json.JSONDecodeError):
+        pass
     body = json.dumps(snapshot, separators=(",", ":"), ensure_ascii=False)
     (ROOT / "daily-allocation.json").write_text(body + "\n", encoding="utf-8")
     (ROOT / "daily-snapshot.js").write_text("globalThis.QSXDailySnapshot = " + body + ";\n", encoding="utf-8")

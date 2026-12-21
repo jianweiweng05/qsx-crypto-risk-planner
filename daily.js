@@ -16,7 +16,13 @@
     const date=new Date(value.asOf+'T12:00:00Z');
     return Number.isFinite(+date)&&date.toISOString().slice(0,10)===value.asOf&&value.asOf<=latestClosedNoon(now)&&value.exposure===REASONS[value.reason][0];
   }
-  if(typeof module==='object') module.exports={latestClosedNoon,validSnapshot};
+  function previousClose(value, ...candidates) {
+    if(!value)return undefined;
+    const day=new Date(Date.parse(value.asOf+'T12:00:00Z')-86400000).toISOString().slice(0,10);
+    const options=[value.previous,...candidates].filter(v=>validSnapshot(v)&&v.asOf===day);
+    return options.every(v=>v.exposure===options[0]?.exposure&&v.reason===options[0]?.reason)?options[0]:undefined;
+  }
+  if(typeof module==='object') module.exports={latestClosedNoon,validSnapshot,previousClose};
   if(typeof document==='undefined')return;
   const el=id=>document.getElementById(id);
   if(!el('dailyAllocation'))return;
@@ -28,6 +34,7 @@
     return copies.filter(v=>validSnapshot(v)).sort((a,b)=>b.asOf.localeCompare(a.asOf))[0];
   }
   let current=newest(cache,globalThis.QSXDailySnapshot);
+  let previous=previousClose(current,cache,globalThis.QSXDailySnapshot);
   function render(value,fromFeed){
     if(!value){
       el('dailyStatus').textContent=L('暂无已核实仓位','No verified allocation available');
@@ -42,7 +49,11 @@
     el('dailyValue').textContent=value.exposure+'%';
     el('dailyMeaning').textContent=L('加密预算里：'+value.exposure+'% 持币，'+(100-value.exposure)+'% 留现金。', 'Of your crypto budget: '+value.exposure+'% invested, '+(100-value.exposure)+'% kept in cash.');
     el('dailyRefresh').hidden=fresh;
-    el('dailyReason').textContent=REASONS[value.reason][cn?1:2];
+    const change=previous ? (previous.exposure===value.exposure
+      ? L('较前一日不变','Unchanged from the previous close')
+      : L(previous.exposure+'% → '+value.exposure+'%',previous.exposure+'% → '+value.exposure+'%'))
+      : L('暂无前一日记录','No previous-day snapshot');
+    el('dailyReason').textContent=change+' · '+REASONS[value.reason][cn?1:2];
     el('dailyDate').textContent=value.asOf+' · '+L('北京时间 20:00 数据截点','12:00 UTC data cutoff')+(fresh?'':L(' · 并非新一期',' · not a newly verified update'));
   }
   async function refresh(){
@@ -55,9 +66,11 @@
       if(!reply.ok)throw Error('Feed unavailable');
       const snapshot=await reply.json();
       if(!validSnapshot(snapshot))throw Error('Invalid snapshot');
-      current=newest(snapshot,current);
+      const next=newest(snapshot,current);
+      previous=previousClose(next,current,previous,cache,globalThis.QSXDailySnapshot);
+      current=next;
       if(current===snapshot){
-        try {localStorage.setItem(KEY,JSON.stringify(snapshot));}catch {}
+        try {localStorage.setItem(KEY,JSON.stringify({...snapshot,previous:previous && {schema:1,asOf:previous.asOf,exposure:previous.exposure,reason:previous.reason}}));}catch {}
       }
       render(current,current===snapshot);
     } catch {

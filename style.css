@@ -46,3 +46,13 @@
 .compact-method p{margin:.3rem 0 .5rem}
 @media(prefers-reduced-motion:no-preference){.overlay-table-link.show-hint .overlay-link-icon{animation:overlay-link-nudge .48s ease-out 1 both}}
 @keyframes overlay-link-nudge{0%,100%{transform:translate(0,0)}45%{transform:translate(3px,-2px)}}
+#dailyAllocation h1{margin-bottom:.3rem}
+.risk-intro{margin:0 0 .8rem;color:var(--muted)}
+.daily-kicker{margin:0 0 .35rem;font-size:.83rem;font-weight:650;color:var(--muted)}
+.benchmark-table{margin:.4rem 0;overflow-x:auto}
+.benchmark-table table{min-width:410px}
+.benchmark-table td{font-variant-numeric:tabular-nums}
+@media(max-width:480px){
+ .benchmark-table table{min-width:0;width:100%;table-layout:fixed}
+ .benchmark-table :is(th,td){padding:.38rem .12rem;font-size:.7rem;overflow-wrap:anywhere}
+}

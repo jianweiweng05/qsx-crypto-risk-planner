@@ -1,6 +1,6 @@
 # QSX Crypto Risk Planner
 
-**One daily number: how much of your crypto budget stays invested?**
+**A free crypto drawdown risk tool. See how much of your crypto budget the model would hold, and how much it would leave in cash.**
 
 **[See the free daily allocation online](https://jianweiweng05.github.io/qsx-crypto-risk-planner/?via=readme#dailyAllocation)** · [中文在线试用](https://jianweiweng05.github.io/qsx-crypto-risk-planner/zh.html?via=readme#dailyAllocation) · [中文说明](README.zh-CN.md) · [Sample CSV](examples/synthetic-prices.csv)
 

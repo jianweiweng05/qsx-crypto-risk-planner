@@ -1,6 +1,6 @@
 # QSX 加密仓位风控
 
-**每天看一眼：加密预算里，币和现金各留几成？**
+**免费的加密抗跌风控工具。每天看一眼币和现金各留几成，目标是减少下跌回撤。**
 
 **[免下载看每日免费仓位](https://jianweiweng05.github.io/qsx-crypto-risk-planner/zh.html?via=readme#dailyAllocation)** · [English demo](https://jianweiweng05.github.io/qsx-crypto-risk-planner/?via=readme#dailyAllocation) · [English](README.md) · [示例 CSV](examples/synthetic-prices.csv)
 
