@@ -30,18 +30,18 @@ The synthetic demo ends at a model allocation of 100%. To try a different snapsh
 | BTC above its average; fewer than half of the eligible coins above their own averages | 75% |
 | BTC above its average; weakness not confirmed | 100% |
 
-**How to read it:** Multiply your crypto budget by the displayed allocation to get the model’s invested amount; the rest stays in cash. BTC’s 200-day average measures trend, and breadth checks whether other coins are moving with it. The daily cutoff is 12:00 UTC. The downloaded page reads the public GitHub snapshot when online and shows the last dated reading otherwise; there is no intraday feed.
+**How to read it:** Multiply your crypto budget by the displayed allocation to get the model’s invested amount; the rest stays in cash. BTC’s 200-day average measures trend, and breadth checks whether other coins are moving with it. The daily cutoff is 12:00 UTC. The tool calculates locally from completed Binance USDT spot candles. It does not follow intraday price moves.
 
 ## Use your own data
 
 - **File:** use a plain CSV with the exact header `date,symbol,close`. Include BTC (symbol `BTC`) and up to 60 other symbols. The first 30 distinct non-BTC symbols, in first-appearance order, define the fixed market-breadth roster; all uploaded assets can be tested individually. Use one completed UTC daily close per symbol and date; provide at least 200 consecutive days for each symbol you want counted. Do not mix price sources or cutoff times. A fixed basket is supported here; a point-in-time backtest must use the roster actually eligible at each date.
 - **Manual:** enter the BTC close and MA200. For breadth, enter **number above / number with usable data / number eligible**. Exclude BTC from breadth. Choose liquid, distinct coins; exclude stablecoins, wrapped/duplicate assets and leveraged tokens. Leaving all three counts blank uses BTC only.
-- **Coverage:** breadth needs at least five eligible coins and at least 80% of their inputs available (and at least five valid). Near the 50% threshold, if the missing observations could change the verdict, the tool explicitly uses the BTC rule alone. Historical or delayed dates are labeled; the free public snapshot updates daily, not intraday.
+- **Coverage:** breadth needs at least five eligible coins and at least 80% of their inputs available (and at least five valid). Near the 50% threshold, if the missing observations could change the verdict, the tool explicitly uses the BTC rule alone. Historical or delayed readings are labeled; the daily percentage may remain unchanged for many closes.
 - **Offline:** clone or download the repository, then open `index.html`. The sample price CSV is **synthetic**, not market history. Using your own permitted data is supported. The test suite needs no third-party packages.
 
 The percentages are a simple research baseline, not predictions or a guarantee on drawdown. They refer to the budget you choose for crypto, not your whole net worth. A same-day signal does not imply same-close execution in a backtest.
 
-**After downloading:** Unzip, open `index.html`, and the first card will try to read the latest verified allocation from GitHub. No visit to the QSX website is required. While offline or awaiting new data, the last available snapshot is clearly dated. Manual and CSV research still run offline.
+**After downloading:** Unzip and open `index.html`. With an internet connection the page fetches Binance public spot prices and calculates the free allocation locally, with no account, key, QSX website or daily GitHub update required. If prices are inaccessible, it shows the last dated reading. Manual and CSV tools work offline. The initial bundled reading is a fixed release fallback; if you downloaded the old mirror-based version, download this version once.
 
 ## Local backtest
 

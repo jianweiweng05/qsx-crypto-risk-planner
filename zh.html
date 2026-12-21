@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QSX 加密仓位风控</title>
 <meta name="description" content="同图比较 BTC/ETH 持有、免费仓位与 Overlay 的历史收益和回撤。支持在浏览器本地导入 CSV 自测。">
-<link rel="stylesheet" href="style.css?v=20261221spot"><script src="radar.js" defer></script><script src="demo.js" defer></script><script src="overlay-public.js?v=20261212" defer></script><script src="position-public.js?v=20261221" defer></script><script src="ui.js?v=20261221spot" defer></script><script src="daily-snapshot.js" defer></script><script src="daily.js?v=20261221spot" defer></script></head>
+<link rel="stylesheet" href="style.css?v=20261221spot"><script src="radar.js" defer></script><script src="demo.js" defer></script><script src="overlay-public.js?v=20261212" defer></script><script src="position-public.js?v=20261221" defer></script><script src="ui.js?v=20261221spot" defer></script><script src="daily-snapshot.js" defer></script><script src="daily.js?v=20261222local" defer></script></head>
 <body><main>
 <header class="tool-header"><div class="mini-header"><a class="brand brand-home" href="https://www.quantscopex.com/zh" aria-label="QuantScopeX 官网首页">QUANTSCOPEX</a><a href="index.html" id="cn" lang="en">English</a></div>
 <nav class="tool-switch" aria-label="免费工具"><a id="plannerHome" href="zh.html#dailyAllocation" aria-current="page">今日仓位</a><a id="comboEntry" href="portfolio.zh.html">测我的组合</a></nav></header>
@@ -10,9 +10,10 @@
 <h1 id="dailyHeading">加密抗跌风控工具</h1>
 <p class="risk-intro">用公开规则管仓位，目标是在市场下跌时少亏一点。</p>
 <p class="daily-kicker">每日免费仓位 · BTC / ETH</p>
-<div class="daily-reading"><strong id="dailyValue">—</strong><div aria-live="polite"><div id="dailyStatus">正在读取已核实仓位</div><div id="dailyReason" class="muted"></div></div></div>
+<div class="daily-reading"><strong id="dailyValue">—</strong><div aria-live="polite"><div id="dailyStatus">正在用现货行情计算仓位</div><div id="dailyReason" class="muted"></div></div></div>
 <p id="dailyMeaning" class="allocation-meaning">这里的比例只针对你划给加密资产的预算。</p><p class="muted" id="dailyDate"></p><p id="dailyExample" class="muted quick-example" hidden></p>
 <div class="history-actions"><a class="primary-link" href="#replay">看历史对照</a><a class="sample-link" id="dailyOverlay">看 Overlay 仓位与邮件样例 ↗</a><button type="button" id="dailyRefresh">重试</button></div>
+<p class="muted">联网从币安公开现货行情取数，本地计算，无需登录。取不到行情时只显示带日期的上次结果。</p>
 </section>
 <section id="replay" aria-labelledby="comparisonTitle"><p class="brand">真实历史对照 · BTC / ETH</p>
 <h2 id="comparisonTitle">同一组 BTC/ETH，三种仓位方式</h2>
