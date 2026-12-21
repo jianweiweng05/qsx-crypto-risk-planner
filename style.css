@@ -73,3 +73,24 @@
 .quick-example{font-size:.88rem;margin:.48rem 0 .3rem}
 #comboResults{scroll-margin-top:1rem}
 #comboResults:focus:not(:focus-visible){outline:none}
+.delivery-note{font-size:.92rem;margin:.4rem 0 0}
+.delivery-note a,.sample-link,.result-links a{text-underline-offset:.2em}
+.delivery-note a,.sample-link{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem}
+.short-name{display:none}
+.delivery-note + .tool-next{margin-top:0;font-size:.92rem}
+#dailyRefresh{min-height:44px}
+#calculator{scroll-margin-top:1rem}
+#calculator .result-links a{min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:480px){
+ #dailyAllocation .history-actions{gap:.2rem .8rem}
+ #calculator .scroll :is(th,td){font-size:.76rem;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+ .history-table.scroll th{overflow-wrap:anywhere}
+ .short-name{display:inline}
+ .wide-name{display:none}
+ .delivery-note a{display:flex;width:fit-content}
+
+ .scroll.benchmark-table :is(th,td):first-child{width:20%;white-space:normal}
+ .scroll.benchmark-table tbody td{white-space:normal}
+ #dailyAllocation .allocation-meaning{font-size:.92rem}
+ #dualLine .muted{display:block}
+}

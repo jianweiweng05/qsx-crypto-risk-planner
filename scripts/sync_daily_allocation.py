@@ -75,8 +75,8 @@ def sync():
         raise ValueError("Unexpected public source size")
     snapshot = extract_public_snapshot(response.decode("utf-8"), datetime.now(timezone.utc))
     if snapshot is None:
-        print("No newly verified current snapshot. Keeping the last verified copy.")
-        return
+        day = latest_boundary(datetime.now(timezone.utc))
+        raise SystemExit(f"::error::Could not verify the {day} 12:00 UTC public allocation. Keeping the last verified files.")
     prior_file = ROOT / "daily-allocation.json"
     try:
         prior = json.loads(prior_file.read_text(encoding="utf-8"))

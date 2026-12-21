@@ -8,9 +8,11 @@
 
 ### 两分钟试用
 
-1. 打开「每日免费仓位」。如显示 75%，10,000 USDT 加密预算对应 7,500 USDT 持币、2,500 USDT 现金。先看日期，离线时显示上次核实的记录。
-2. 切到「测我的组合」并点「BTC/ETH 示例」。从 2024 年初至 2026 年 10 月底，BTC/ETH 各半的直接持有与免费规则最大回撤分别是 58.49% 和 41.94%。同表的双币组合是独立的付费模型历史对照，点名称看官网交付样例。
-3. 想测自己组合，挑 1–5 个币、把权重填到合计 100%，再点「计算对照」。自选组合需联网读取币安现货历史；默认示例可离线查看。结果对比同一组合直接持有和加免费仓位风控，不预报未来。
+1. 打开「每日免费仓位」，核对读数日期。示例会按当期比例拆分 10,000 USDT 的加密预算。断网或新一期尚未确认时，页面展示带日期的上次记录。
+2. 到「测我的组合」看 BTC/ETH 各半的离线现货示例。2024 年初至 2026 年 10 月底，直接持有的最大回撤幅度为 58.50%，采用免费规则为 41.94%。
+3. 自选 1–5 个币，权重合计 100%，点「计算对照」。所有配比都使用币安现货日线。结果页可看 Overlay 总仓位和邮件样例。选币仅含 BTC、ETH 中的一种或两种时，还可看独立的双币交付样例。
+
+[直接打开单币试算与 CSV 回测](https://jianweiweng05.github.io/qsx-crypto-risk-planner/zh.html?via=readme#calculator) · 默认使用合成示例。
 
 输入你自己划给币圈的预算，以及目前已投的金额，工具给出 **50% / 75% / 100%** 的模型仓位、原因和金额差。不领单、不换币、不绑钱包，也不上传文件。默认合成示例末日的模型仓位为 100%。点击「加载手填示例」可看一组独立的 75% 快照。预算 10,000、当前持有 9,000 时，这组快照对应目标 7,500，当前比目标多 1,500。
 
@@ -44,9 +46,15 @@
 
 下载的合成 CSV 与网页内置示例完全一致。导入文件在本地处理；打开在线版时，浏览器会正常向 GitHub Pages 请求网页和资源。
 
+## 复核自选组合
+
+- 「测我的组合」用币安 USDT 现货日线。离线示例和联网计算使用同一算法。选币请求只发送公开交易对和行情查询条件，权重留在浏览器。切换语言时在当前标签临时传递配比，进入另一语言后即清除，需重新计算。
+- 「今日仓位」历史主图保留官网研究存档。部分估值与币安永续收盘价一致，可能与自选组合现货结果不同。历史免费信号用 UTC 日线，次日收盘执行。每日读数截点为北京时间 20:00，历史曲线不能当作逐日发布记录。
+- 使用 Node.js 22 或更高版本运行 `node --test *.test.js`。允许联网时，运行 `node scripts/check_spot_example.js`，按公开的免费仓位序列与币安现货价格核对各半示例的 35 个净值点、收益、最大回撤和卡玛。付费模型单独展示。
+
 ## 官网的两项付费产品
 
-- [Overlay 仓位风控](https://www.quantscopex.com/zh/tools?utm_source=github&utm_medium=referral&utm_campaign=crypto_risk_planner&utm_content=planner_readme#overlay-subscription)：在不改变你自己选币的前提下，用独立模型管理整体仓位。
-- [BTC/ETH 双币组合](https://www.quantscopex.com/zh/model-portfolios?utm_source=github&utm_medium=referral&utm_campaign=crypto_risk_planner&utm_content=planner_readme)：独立的双币组合模型。
+- [Overlay 仓位风控](https://www.quantscopex.com/zh/tools?utm_source=github&utm_medium=referral&utm_campaign=crypto_risk_planner&utm_content=readme_overlay_sample#historical-delivery)：在不改变你自己选币的前提下，用独立模型管理整体仓位。
+- [BTC/ETH 双币组合](https://www.quantscopex.com/zh/model-portfolios?utm_source=github&utm_medium=referral&utm_campaign=crypto_risk_planner&utm_content=readme_dual_sample#delivery-sample) · 模型可能净空，单靠现货无法完整跟随。2026 年 7 月 10 日至 10 月 4 日曾有一项 SOPR 输入沿用旧值，[该段不作为独立前向验证](https://www.quantscopex.com/research/data-quality/sopr-2026-10-05.json)。
 
 免费公式全部公开，但付费模型、参数、逐日信号和历史仓位不在本仓库发布。仅供研究使用，不保证收益或回撤。

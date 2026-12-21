@@ -2,27 +2,33 @@
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>测测我的组合 · QSX</title>
 <meta name="description" content="最多选 5 个币，对比同一现货组合加与不加免费仓位风控的历史结果。">
-<link rel="stylesheet" href="style.css?v=20261221release"><link rel="stylesheet" href="combo.css?v=1">
-<script src="combo-history.js?v=1" defer></script><script src="combo-engine.js?v=1" defer></script><script src="combo-ui.js?v=3" defer></script>
+<link rel="stylesheet" href="style.css?v=20261221spot"><link rel="stylesheet" href="combo.css?v=2">
+<script src="combo-history.js?v=2" defer></script><script src="combo-engine.js?v=1" defer></script><script src="combo-ui.js?v=4" defer></script>
 </head><body><main>
 <header class="tool-header"><div class="mini-header"><a class="brand brand-home" href="https://www.quantscopex.com/zh" aria-label="QuantScopeX 官网首页">QUANTSCOPEX</a><a href="portfolio.html" id="comboLanguage" lang="en">English</a></div>
 <nav class="tool-switch" aria-label="免费工具"><a id="plannerHome" href="zh.html#dailyAllocation">今日仓位</a><a id="comboEntry" href="portfolio.zh.html" aria-current="page">测我的组合</a></nav></header>
 <section class="combo-hero"><p class="brand combo-kicker">QUANTSCOPEX · 免费工具</p><h1>测测我的组合</h1>
-<p>最多选 5 个币，看看同一组合加上免费仓位风控后，历史上少跌了多少。</p>
-<p class="muted">只做现货历史试算。不登录、不连接钱包、不下单。</p></section>
+<p>最多选 5 个币，看看同一组合加上免费仓位风控后，历史收益和回撤有什么变化。</p>
+<p class="muted">自选组合按现货日线试算。不登录、不连接钱包、不下单。</p></section>
 <section id="portfolioInputs"><h2>选币和比例</h2>
-<p class="quick-example" id="comboSteps">从支持的 10 个币里挑 1–5 个，填到合计 100%，再点「计算对照」。</p>
-<form id="comboForm" aria-describedby="comboSteps"><div class="combo-fields" id="comboRows"></div>
+<p class="quick-example" id="comboSteps">从支持的 10 个币里挑 1–5 个，填到合计 100%，再点「计算对照」联网读取币安现货日线。</p>
+<form id="comboForm" autocomplete="off" aria-describedby="comboSteps"><div class="combo-fields" id="comboRows"></div>
 <p id="weightTotal" aria-live="polite"></p>
 <div class="combo-actions"><button type="button" id="addCoin">＋加一个币</button><button type="button" id="equalCoins">一键等权</button><button type="button" id="resetCoins">BTC/ETH 示例</button><button type="submit" id="runCombo">计算对照</button></div>
-</form><p class="muted quick-example" id="comboExample">先看 BTC/ETH 各半的示例：这段历史里，直接持有最大回撤 58.49%，加免费风控后是 41.94%。换币种或区间，结果可能不同。</p><p class="muted">这里填的是币和币之间的比例。比如 60/40，若免费总仓位是 50%，就是两币各占加密预算的 30% 和 20%，剩下 50% 留现金。</p></section>
+</form><p class="muted quick-example" id="comboExample">BTC/ETH 各半的现货示例可离线查看。2024 年初至 2026 年 10 月底，直接持有最大回撤 58.50%，加免费风控后是 41.94%。换币种或区间，结果可能不同。</p><p class="muted">这里填的是币和币之间的比例。比如 60/40，若免费总仓位是 50%，就是两币各占加密预算的 30% 和 20%，剩下 50% 留现金。</p></section>
 <section id="comboResults" tabindex="-1"><h2>历史对照</h2><p id="comboStatus" role="status" aria-live="polite"></p><div id="comboOutput">
 <div id="comboLegend" class="combo-legend"></div>
 <svg class="history-chart" id="comboChart" viewBox="0 0 600 228" role="img" aria-label="从 100 起算的历史净值曲线"></svg>
 <div class="combo-table scroll"><table><thead><tr><th scope="col">方法</th><th scope="col">累计收益</th><th scope="col">最大回撤</th><th scope="col">卡玛</th></tr></thead><tbody id="comboMetrics"></tbody></table></div>
-<div id="dualReference" class="combo-reference" hidden></div></div>
+<div class="combo-reference" id="dualReference" hidden>
+<p><b>想分别看 BTC 和 ETH 的净仓位？</b> 双币模型也可能净空，仅用现货无法完整跟随。</p>
+<a id="comboDual">看双币仓位与现金比例样例 ↗</a>
+<details id="dualDetails" class="muted"><summary>双币模型的独立历史与数据限制</summary>
+<p id="dualMetrics"></p><p>这是官网研究存档，使用独立的价格和模型口径。2026-07-10 至 10-04 有一项 SOPR 输入沿用旧值，该段不作为独立前向验证。<a href="https://www.quantscopex.com/research/data-quality/sopr-2026-10-05.json">查看数据说明 ↗</a></p></details></div>
+<div class="combo-reference"><p><b>币种自己选，只想调整总仓位？</b> Overlay 每天给出总持币比例，仓位变化时发邮件。</p>
+<a id="comboOverlay">看 Overlay 每日仓位与邮件样例 ↗</a></div></div>
 <details class="muted"><summary>数据与计算口径</summary>
-<p>币安 USDT 现货日线。币种权重是起始比例，之后随价格漂移。免费规则只改变持币和现金的总比例，不主动调整币之间的相对数量。两条自选曲线使用相同的价格、日期，按实际成交额计 0.10% 费用；先有历史仓位信号，再成交。现金不计息，未计滑点或订阅费。</p>
-<p>最大回撤按日净值计算，卡玛＝年化收益 ÷ 最大回撤幅度。双币是独立模型的历史结果，不是对自选权重套免费规则。用今天仍在交易的币做历史试算，有幸存者偏差。</p></details></section>
+<p>币安 USDT 现货日线。币种权重是起始比例，之后随价格漂移。免费规则只改变持币和现金的总比例，不主动调整币之间的相对数量。两条自选曲线使用相同的价格、日期，按实际成交额计 0.10% 费用；免费规则按 UTC 日线生成信号，下一日收盘执行。现金不计息，未计滑点或订阅费。</p>
+<p>最大回撤按日净值计算，卡玛＝年化收益 ÷ 最大回撤幅度。今日仓位页的历史主图采用官网研究存档，部分日期的估值价格与现货不同。用今天仍在交易的币做历史试算，有幸存者偏差。</p></details></section>
 <p class="tool-next tool-next-return"><a id="allocationNext" href="zh.html#dailyAllocation">看今日仓位和原因 →</a></p>
 </main></body></html>

@@ -20,3 +20,10 @@
 .combo-table a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-underline-offset:.22em}
 .combo-reference{border-top:1px solid var(--border);padding-top:.75rem}
 @media(max-width:480px){.combo-table :is(th,td){font-size:.76rem;padding:.38rem .18rem;overflow-wrap:anywhere}}
+.combo-reference{margin:.6rem 0;padding:.8rem 0 0;font-size:.94rem}
+.combo-reference p{margin:0 0 .3rem}
+.combo-reference > a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:.2em}
+.combo-reference summary{margin:.15rem 0 .5rem}
+.combo-reference details p{margin:.4rem 0}
+#dualReference > a{color:#c9c2ff}
+#comboResults > details{margin-top:.65rem}

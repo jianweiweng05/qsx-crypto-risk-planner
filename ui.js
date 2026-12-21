@@ -39,6 +39,12 @@ function trackedLink(path, slot, asset){
   if(hosted)for(const [k,v] of Object.entries({utm_source:'github',utm_medium:'referral',utm_campaign:'crypto_risk_planner',utm_content:fromScore?'score_'+slot:via==='readme'?'readme_'+slot:via==='arranged'?'arranged_'+slot:slot}))url.searchParams.set(k,v);
   return url;
 }
+for(const [id,slot] of [['dailyOverlay','daily_overlay'],['historyOverlay','history_overlay']]){
+  if(!el(id))continue;
+  const url=trackedLink('/tools',slot);
+  url.hash='historical-delivery';
+  el(id).href=url.href;
+}
 const footerOverlay=trackedLink('/tools','product_footer');
 footerOverlay.hash='overlay-subscription';
 if(el('footerOverlay'))el('footerOverlay').href=footerOverlay.href;
@@ -74,7 +80,7 @@ function showReplay(data, demo) {
     line.setAttribute('stroke',color);line.setAttribute('fill','none');line.setAttribute('stroke-width','2');svg.append(line);
     const tr=document.createElement('tr'), name=document.createElement('th');
     name.scope='row';name.dataset.series=id;name.textContent=L(en,cn)+(id==='fixed'?' '+Number(el('fixedPct').value)+'%':'');tr.append(name);
-    for(const v of [data.metrics[id].total,data.metrics[id].mdd]){const td=document.createElement('td');td.textContent=(100*v).toFixed(2)+'%';tr.append(td);}
+    for(const v of [data.metrics[id].total,Math.abs(data.metrics[id].mdd)]){const td=document.createElement('td');td.textContent=(100*v).toFixed(2)+'%';tr.append(td);}
     tbody.append(tr);
   }
   chartLabels(svg,min,max,start,end);
@@ -270,8 +276,15 @@ addEventListener('pageshow',event=>{
     updateOverlay();
   },0);
 });
-if(location.hash==='#calculator'&&el('advancedTools'))el('advancedTools').open=true;
-if(['#dailyAllocation','#replay','#calculator','#advancedTools'].includes(location.hash))requestAnimationFrame(()=>document.querySelector(location.hash)?.scrollIntoView());
+function openDestination(){
+  const hash=location.hash;
+  if(!['#dailyAllocation','#replay','#calculator','#advancedTools'].includes(hash))return;
+  if(hash==='#calculator'&&el('advancedTools'))el('advancedTools').open=true;
+  const destination=hash==='#calculator'&&replaySection.hidden ? el('advancedTools') : el(hash.slice(1));
+  requestAnimationFrame(()=>destination?.scrollIntoView());
+}
+addEventListener('hashchange',openDestination);
+openDestination();
 
 // The public BTC/ETH comparison is a single frozen website study, not joined to user CSV data.
 function showPublicStudy(data) {
@@ -326,7 +339,7 @@ function showPublicStudy(data) {
       }
     }else th.textContent=name;
     const {total,drawdown,calmar}=data.metrics[key];
-    for(const value of [(total>=0?'+':'')+total.toFixed(2)+'%',drawdown.toFixed(2)+'%',calmar.toFixed(2)]){
+    for(const value of [(total>=0?'+':'')+total.toFixed(2)+'%',Math.abs(drawdown).toFixed(2)+'%',calmar.toFixed(2)]){
       const td=document.createElement('td');td.textContent=value;tr.append(td);
     }
     rows.append(tr);

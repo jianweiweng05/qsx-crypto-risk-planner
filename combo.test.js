@@ -31,3 +31,24 @@ test('newly listed series clips only the beginning; internal gaps are rejected',
  newer.delete(all[400]);
  assert.throws(()=>compare([prices,newer],[.5,.5],policy),/coverage/);
 });
+
+test('the offline illustration matches the independently checked spot pair',()=>{
+ assert.deepEqual([sample.btc.return,sample.btc.dd,sample.free.return,sample.free.dd],[41.02,58.5,43.28,41.94]);
+});
+test('public spot requests contain only the ticker and dates and reject corrupt daily bars',async()=>{
+ const {prices}=require('./combo-engine.js');
+ const start=Date.parse('2024-01-01T00:00:00Z');
+ const bar=[start,0,0,0,'10',0,start+86400000-1];
+ const fetcher=bars=>async(href,options)=>{
+  const u=new URL(href);
+  assert.equal(u.origin,'https://data-api.binance.vision');
+  assert.deepEqual([...u.searchParams.keys()],['symbol','interval','startTime','endTime','limit']);
+  assert.equal(u.searchParams.get('symbol'),'ETHUSDT');
+  assert.equal(options.credentials,'omit');
+  assert.equal(options.referrerPolicy,'no-referrer');
+  return {ok:true,json:async()=>bars};
+ };
+ const load=bars=>prices('ETH','2024-01-01','2024-01-01',fetcher(bars));
+ assert.equal((await load([bar])).get('2024-01-01'),10);
+ for(const rows of [[bar,bar],[[...bar.slice(0,6),start]],[]])await assert.rejects(load(rows),/data/);
+});

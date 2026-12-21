@@ -11,6 +11,10 @@
   function latestClosedNoon(now=Date.now()) {
     return new Date(Math.floor((now-43200000)/86400000)*86400000+43200000).toISOString().slice(0,10);
   }
+  function nextCheck(now=Date.now()){
+    const boundary=Date.parse(latestClosedNoon(now)+'T12:00:00Z')+86400000;
+    return Math.max(1,boundary-now);
+  }
   function validSnapshot(value,now=Date.now()) {
     if(!value||value.schema!==1||typeof value.asOf!=='string'||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value.asOf)||!Object.hasOwn(REASONS,value.reason))return false;
     const date=new Date(value.asOf+'T12:00:00Z');
@@ -22,7 +26,7 @@
     const options=[value.previous,...candidates].filter(v=>validSnapshot(v)&&v.asOf===day);
     return options.every(v=>v.exposure===options[0]?.exposure&&v.reason===options[0]?.reason)?options[0]:undefined;
   }
-  if(typeof module==='object') module.exports={latestClosedNoon,validSnapshot,previousClose};
+  if(typeof module==='object') module.exports={latestClosedNoon,validSnapshot,previousClose,nextCheck};
   if(typeof document==='undefined')return;
   const el=id=>document.getElementById(id);
   if(!el('dailyAllocation'))return;
@@ -36,6 +40,8 @@
   let current=newest(cache,globalThis.QSXDailySnapshot);
   let previous=previousClose(current,cache,globalThis.QSXDailySnapshot);
   function render(value,fromFeed){
+    const example=el('dailyExample');
+    example.hidden=!value;
     if(!value){
       el('dailyStatus').textContent=L('暂无已核实仓位','No verified allocation available');
       el('dailyValue').textContent='—';el('dailyReason').textContent='';
@@ -48,15 +54,31 @@
     el('dailyStatus').textContent=fresh?L('最新已收盘','Latest completed close'):L('上次已核实仓位','Last verified allocation');
     el('dailyValue').textContent=value.exposure+'%';
     el('dailyMeaning').textContent=L('加密预算里：'+value.exposure+'% 持币，'+(100-value.exposure)+'% 留现金。', 'Of your crypto budget: '+value.exposure+'% invested, '+(100-value.exposure)+'% kept in cash.');
+    const money=amount=>amount.toLocaleString('en-US')+' USDT';
+    const invested=money(100*value.exposure), cash=money(100*(100-value.exposure));
+    example.textContent=L('按这期比例，10,000 USDT 预算中持币 '+invested+'，留现金 '+cash+'。',
+      'For a 10,000 USDT budget at this reading, '+invested+' is in crypto and '+cash+' is in cash.');
     el('dailyRefresh').hidden=fresh;
     const change=previous ? (previous.exposure===value.exposure
       ? L('较前一日不变','Unchanged from the previous close')
       : L(previous.exposure+'% → '+value.exposure+'%',previous.exposure+'% → '+value.exposure+'%'))
       : L('暂无前一日记录','No previous-day snapshot');
     el('dailyReason').textContent=change+' · '+REASONS[value.reason][cn?1:2];
-    el('dailyDate').textContent=value.asOf+' · '+L('北京时间 20:00 数据截点','12:00 UTC data cutoff')+(fresh?'':L(' · 并非新一期',' · not a newly verified update'));
+    el('dailyDate').textContent=value.asOf+' · '+L('北京时间 20:00 数据截点','12:00 UTC data cutoff')+(fresh?'':L(' · 待联网核实最新一期',' · awaiting the latest verified update'));
+  }
+  let pending=false, wake;
+  function schedule(verified){
+    clearTimeout(wake);
+    // The mirror may lag the close. Retry while the open tab is visible.
+    const delay=verified||document.hidden ? nextCheck() : Math.min(300000,nextCheck());
+    wake=setTimeout(refresh,delay);
   }
   async function refresh(){
+    if(!current||current.asOf!==latestClosedNoon())render(current,false);
+    if(pending)return;
+    if(document.hidden){schedule(false);return;}
+    pending=true;
+    let verified=false;
     const button=el('dailyRefresh');
     button.disabled=true;
     const controller=new AbortController();
@@ -72,15 +94,21 @@
       if(current===snapshot){
         try {localStorage.setItem(KEY,JSON.stringify({...snapshot,previous:previous && {schema:1,asOf:previous.asOf,exposure:previous.exposure,reason:previous.reason}}));}catch {}
       }
-      render(current,current===snapshot);
+      verified=current===snapshot&&current.asOf===latestClosedNoon();
+      render(current,verified);
     } catch {
       render(current,false);
     } finally {
       clearTimeout(timer);
       button.disabled=false;
+      pending=false;
+      schedule(verified);
     }
   }
   render(current,false);
   el('dailyRefresh').addEventListener('click',refresh);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden)refresh(); });
+  addEventListener('pageshow',event=>{ if(event.persisted)refresh(); });
+  addEventListener('online',refresh);
   refresh();
 })();
