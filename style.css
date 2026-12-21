@@ -68,3 +68,8 @@
 .tool-next-return{margin-left:.2rem}
 /* Keep the two-tool header on screen when a shortcut opens today's card. */
 #dailyAllocation{scroll-margin-top:8rem}
+.mini-header .brand-home{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none}
+.mini-header .brand-home:hover,.mini-header .brand-home:focus-visible{text-decoration:underline;text-underline-offset:.23em}
+.quick-example{font-size:.88rem;margin:.48rem 0 .3rem}
+#comboResults{scroll-margin-top:1rem}
+#comboResults:focus:not(:focus-visible){outline:none}

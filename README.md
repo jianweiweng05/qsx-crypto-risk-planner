@@ -6,6 +6,12 @@
 
 **[Test My Portfolio](https://jianweiweng05.github.io/qsx-crypto-risk-planner/portfolio.html?via=readme)**: choose 1–5 coins and compare the same mix with and without the free risk rule.
 
+### Two-minute walkthrough
+
+1. Open Daily Allocation. At 75%, a 10,000 USDT crypto budget maps to 7,500 USDT in coins and 2,500 USDT in cash. Check the date: offline, you see the last verified reading.
+2. Go to Test My Portfolio and select the BTC/ETH example. In the January 2024–October 2026 backtest, maximum drawdown was 58.49% for the 50/50 buy-and-hold basket and 41.94% with the free rule. The paid BTC/ETH model is a separate historical reference; click its name to see the delivery sample.
+3. To try your mix, choose 1–5 coins, make weights total 100%, and run the comparison. Custom mixes need a connection to Binance's public spot history. The default example is available offline. The results compare the same mix with and without the free rule; they are not forecasts.
+
 A transparent, open-source exposure calculator for a spot crypto basket. It shows a **50%, 75%, or 100%** model allocation, why it changed, and how far your current holdings are from that amount. No signup, API key, wallet, leverage, or automatic trading. Your files stay in your browser.
 
 **[35-asset spot case](docs/spot-case.md)** · The rule reduced drawdown versus holding all 35 assets individually. Only 2 also beat a fixed 70% allocation on both return and drawdown.

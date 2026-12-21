@@ -2,20 +2,21 @@
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>测测我的组合 · QSX</title>
 <meta name="description" content="最多选 5 个币，对比同一现货组合加与不加免费仓位风控的历史结果。">
-<link rel="stylesheet" href="style.css?v=20261221nav"><link rel="stylesheet" href="combo.css?v=1">
-<script src="combo-history.js?v=1" defer></script><script src="combo-engine.js?v=1" defer></script><script src="combo-ui.js?v=2" defer></script>
+<link rel="stylesheet" href="style.css?v=20261221release"><link rel="stylesheet" href="combo.css?v=1">
+<script src="combo-history.js?v=1" defer></script><script src="combo-engine.js?v=1" defer></script><script src="combo-ui.js?v=3" defer></script>
 </head><body><main>
-<header class="tool-header"><div class="mini-header"><span class="brand">QUANTSCOPEX</span><a href="portfolio.html" id="comboLanguage" lang="en">English</a></div>
+<header class="tool-header"><div class="mini-header"><a class="brand brand-home" href="https://www.quantscopex.com/zh" aria-label="QuantScopeX 官网首页">QUANTSCOPEX</a><a href="portfolio.html" id="comboLanguage" lang="en">English</a></div>
 <nav class="tool-switch" aria-label="免费工具"><a id="plannerHome" href="zh.html#dailyAllocation">今日仓位</a><a id="comboEntry" href="portfolio.zh.html" aria-current="page">测我的组合</a></nav></header>
 <section class="combo-hero"><p class="brand combo-kicker">QUANTSCOPEX · 免费工具</p><h1>测测我的组合</h1>
 <p>最多选 5 个币，看看同一组合加上免费仓位风控后，历史上少跌了多少。</p>
 <p class="muted">只做现货历史试算。不登录、不连接钱包、不下单。</p></section>
 <section id="portfolioInputs"><h2>选币和比例</h2>
-<form id="comboForm"><div class="combo-fields" id="comboRows"></div>
+<p class="quick-example" id="comboSteps">从支持的 10 个币里挑 1–5 个，填到合计 100%，再点「计算对照」。</p>
+<form id="comboForm" aria-describedby="comboSteps"><div class="combo-fields" id="comboRows"></div>
 <p id="weightTotal" aria-live="polite"></p>
 <div class="combo-actions"><button type="button" id="addCoin">＋加一个币</button><button type="button" id="equalCoins">一键等权</button><button type="button" id="resetCoins">BTC/ETH 示例</button><button type="submit" id="runCombo">计算对照</button></div>
-</form><p class="muted">这里填的是币和币之间的比例。比如 60/40，若免费总仓位是 50%，就是两币各占加密预算的 30% 和 20%，剩下 50% 留现金。</p></section>
-<section id="comboResults"><h2>历史对照</h2><p id="comboStatus" role="status" aria-live="polite"></p><div id="comboOutput">
+</form><p class="muted quick-example" id="comboExample">先看 BTC/ETH 各半的示例：这段历史里，直接持有最大回撤 58.49%，加免费风控后是 41.94%。换币种或区间，结果可能不同。</p><p class="muted">这里填的是币和币之间的比例。比如 60/40，若免费总仓位是 50%，就是两币各占加密预算的 30% 和 20%，剩下 50% 留现金。</p></section>
+<section id="comboResults" tabindex="-1"><h2>历史对照</h2><p id="comboStatus" role="status" aria-live="polite"></p><div id="comboOutput">
 <div id="comboLegend" class="combo-legend"></div>
 <svg class="history-chart" id="comboChart" viewBox="0 0 600 228" role="img" aria-label="从 100 起算的历史净值曲线"></svg>
 <div class="combo-table scroll"><table><thead><tr><th scope="col">方法</th><th scope="col">累计收益</th><th scope="col">最大回撤</th><th scope="col">卡玛</th></tr></thead><tbody id="comboMetrics"></tbody></table></div>

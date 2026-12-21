@@ -104,12 +104,16 @@ function reset(){
 }
 $('addCoin').addEventListener('click',()=>{if(rows.length>=5)return;const pick=CHOICES.find(s=>!rows.some(x=>x.select.value===s));row(pick,0).select.focus();equalize();dirty();});
 $('equalCoins').addEventListener('click',()=>{equalize();dirty();});
-$('resetCoins').addEventListener('click',reset);
+function showResult(){
+  $('comboResults').focus({preventScroll:true});
+  $('comboResults').scrollIntoView({block:'start'});
+}
+$('resetCoins').addEventListener('click',()=>{reset();showResult();});
 $('comboForm').addEventListener('submit',async e=>{
  e.preventDefault();if(busy||$('runCombo').disabled)return;
  const ticks=rows.map(r=>r.select.value), weights=rows.map(r=>Number(r.weight.value)/100);
  if(ticks.length===2&&ticks.includes('BTC')&&ticks.includes('ETH')&&weights.every(w=>w===.5)){
-  render({start:policy.anchor,end:policy.end,hold:sample.btc,free:sample.free},true,'BTC 50% / ETH 50%');return;
+  render({start:policy.anchor,end:policy.end,hold:sample.btc,free:sample.free},true,'BTC 50% / ETH 50%');showResult();return;
  }
  busy=true;changed();$('comboOutput').hidden=true;
  fieldStatus(T('Reading historical daily closes…','正在读取历史日线…'));
@@ -120,6 +124,7 @@ $('comboForm').addEventListener('submit',async e=>{
   }));
   const r=compare(sets,weights,policy);
   render(r,false,ticks.map((s,i)=>s+' '+(weights[i]*100).toFixed(2)+'%').join(' / '));
+  showResult();
  }catch(e){
   const miss=e.message==='coverage'||e.message==='data';
   fieldStatus(miss?T('The selected assets lack enough uninterrupted daily history. Try a different mix.','这些币缺少足够的连续日线，请换一组再试。'):T('Binance spot history could not be loaded. Retry when connected, or use the BTC/ETH example.','未能读取币安现货历史。请联网重试，或先看 BTC/ETH 示例。'),true);
