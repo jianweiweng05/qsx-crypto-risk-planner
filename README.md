@@ -2,23 +2,29 @@
 
 **A free crypto drawdown risk tool. See how much of your crypto budget the model would hold, and how much it would leave in cash.**
 
-**[See the free daily allocation online](https://jianweiweng05.github.io/qsx-crypto-risk-planner/?via=readme#dailyAllocation)** · [中文在线试用](https://jianweiweng05.github.io/qsx-crypto-risk-planner/zh.html?via=readme#dailyAllocation) · [中文说明](README.zh-CN.md) · [Sample CSV](examples/synthetic-prices.csv)
+### Start in three ways
 
-**[Test My Portfolio](https://jianweiweng05.github.io/qsx-crypto-risk-planner/portfolio.html?via=readme)**: choose 1–5 coins and compare the same mix with and without the free risk rule.
+- **[Use online now](https://jianweiweng05.github.io/qsx-crypto-risk-planner/?via=readme#dailyAllocation)** — today's free allocation; no account or installation.
+- **[Download ZIP](https://github.com/jianweiweng05/qsx-crypto-risk-planner/archive/refs/heads/main.zip)** — unzip and open `index.html`; the exact same free rule calculates from public data in your own browser.
+- **[Import your own CSV](https://jianweiweng05.github.io/qsx-crypto-risk-planner/?via=readme#importData)** — use [sample CSV](examples/synthetic-prices.csv) first (synthetic, not live). Your file stays in the browser.
+
+[中文在线试用](https://jianweiweng05.github.io/qsx-crypto-risk-planner/zh.html?via=readme#dailyAllocation) · [中文说明](README.zh-CN.md)
+
+**[Test my portfolio](https://jianweiweng05.github.io/qsx-crypto-risk-planner/portfolio.html?via=readme)** — choose 1–5 coins and compare an existing mix with and without the free risk rule. In the frozen 50/50 BTC/ETH spot illustration (Jan 2024–Oct 2026), the maximum daily drawdown was 58.50% for direct holding and 41.94% with the free rule. It is not a live track record.
+
+[![Verified BTC/ETH spot example: direct holding vs free risk rule](docs/portfolio-demo.png)](https://jianweiweng05.github.io/qsx-crypto-risk-planner/portfolio.html?via=readme)
 
 ### Two-minute walkthrough
 
-1. Open Daily Allocation and check the date. The example splits 10,000 USDT at the displayed percentage. Offline or awaiting an update, you’ll see the last dated reading.
-2. Open Test My Portfolio for an offline 50/50 BTC/ETH spot example. From January 2024 through October 2026, maximum drawdown was 58.50% for buy and hold and 41.94% with the free rule.
-3. Pick 1–5 coins, enter weights totaling 100%, and select Run comparison. Every mix uses Binance spot closes. See a sample Overlay allocation and change email below your results. BTC and ETH users can also inspect a separate two-asset model sample.
-
-[Open the single-coin calculator and CSV backtest](https://jianweiweng05.github.io/qsx-crypto-risk-planner/?via=readme#calculator) · Starts with synthetic data.
+1. Read the daily date and invested/cash amount for your chosen budget. If public prices are inaccessible, the last dated reading is clearly marked.
+2. Test the BTC/ETH example, or choose 1–5 coins, enter weights totaling 100%, and select Run comparison.
+3. Open the CSV calculator, import your prices (or the synthetic sample) and compare a selected coin with fixed exposure and holding.
 
 A transparent, open-source exposure calculator for a spot crypto basket. It shows a **50%, 75%, or 100%** model allocation, why it changed, and how far your current holdings are from that amount. No signup, API key, wallet, leverage, or automatic trading. Your files stay in your browser.
 
 **[35-asset spot case](docs/spot-case.md)** · The rule reduced drawdown versus holding all 35 assets individually. Only 2 also beat a fixed 70% allocation on both return and drawdown.
 
-[![Real BTC/ETH comparison: hold, Free Allocation and Overlay](docs/demo.png)](https://jianweiweng05.github.io/qsx-crypto-risk-planner/?via=readme#dailyAllocation)
+[View the separate archived comparison with Overlay](https://jianweiweng05.github.io/qsx-crypto-risk-planner/?via=readme#replay) · [Chart preview](docs/demo.png)
 
 The main chart uses the same published 2024–October 2026 BTC/ETH history as [Today’s Allocation on QuantScopeX](https://www.quantscopex.com/position?utm_source=github&utm_medium=referral&utm_campaign=crypto_risk_planner&utm_content=planner_readme). Overlay is a separate paid allocation model; the chart contains only delayed month-end equity and summary metrics, not member positions or live signals.
 
@@ -31,6 +37,10 @@ The synthetic demo ends at a model allocation of 100%. To try a different snapsh
 | BTC above its average; weakness not confirmed | 100% |
 
 **How to read it:** Multiply your crypto budget by the displayed allocation to get the model’s invested amount; the rest stays in cash. BTC’s 200-day average measures trend, and breadth checks whether other coins are moving with it. The daily cutoff is 12:00 UTC. The tool calculates locally from completed Binance USDT spot candles. It does not follow intraday price moves.
+
+## Three completed periods: when does the free rule help?
+
+[Reproducible BTC/ETH spot case breakdown](docs/examples.md) uses every calendar slice of the same frozen monthly equity path, not selected examples: 2024 (upside cost), 2025 (less drawdown, lower return), and January–October 2026 (less drawdown and less loss). The table measures **month-end** drawdown only and is distinct from the full-sample daily drawdown above.
 
 ## Use your own data
 
@@ -51,11 +61,19 @@ Fixed exposure rebalances daily at the weight you choose. The default 70% is an 
 
 The downloadable synthetic sample is generated by the same code as the browser demo. Regenerate with `node -p 'require("./demo.js")()' > examples/synthetic-prices.csv`. Imported files are processed locally; visiting the hosted page itself still makes ordinary requests to GitHub Pages.
 
+## Verify and reproduce
+
+[Exact input and cutoff settings](docs/examples.md#same-input-same-rule) explain the online/downloaded parity, fixed 19-coin daily roster, the midnight historical cutoff and one-command reproducibility check. Do not compare two results with different dates, data sources, peer rosters or benchmark weights as if they were the same test.
+
 ## Verify the portfolio example
 
 - Test My Portfolio uses Binance USDT spot closes. The offline example and live calculation use the same method. Requests for public prices include tickers and candle parameters only. Weights stay in the browser. Switching languages temporarily hands off inputs in the same tab and clears the handoff on arrival. Run the comparison again to update results.
 - The Daily Allocation chart preserves the QSX research archive. Some valuations match Binance perpetual closes and can differ from the spot tool. Free historical signals use UTC daily bars and trade at the following close. The daily card has a 12:00 UTC cutoff. The backtest does not track published daily readings.
 - With Node.js 22 or later, run `node --test *.test.js`. With internet access, run `node scripts/check_spot_example.js` to verify all 35 NAV points, return, max drawdown and Calmar for both 50/50 spot paths using public spot data and the published free targets. Paid-model history is separate.
+
+## Evaluate your own strategy
+
+If you already have a backtest return or equity series, use the separate [free Strategy Score](https://www.quantscopex.com/score?utm_source=github&utm_medium=referral&utm_campaign=crypto_risk_planner&utm_content=readme_score) ([open source](https://github.com/jianweiweng05/qsx-strategy-score)) to screen historical return, drawdown and evidence quality. It tests a strategy's results; this planner tests total spot allocation.
 
 ## Separate paid products on QuantScopeX
 
@@ -63,5 +81,9 @@ The downloadable synthetic sample is generated by the same code as the browser d
 - [BTC/ETH model portfolio](https://www.quantscopex.com/model-portfolios?utm_source=github&utm_medium=referral&utm_campaign=crypto_risk_planner&utm_content=readme_dual_sample#delivery-sample) · The model may go net short. Spot alone cannot replicate it. A stale SOPR input [limits independent validation for July 10 to October 4, 2026](https://www.quantscopex.com/research/data-quality/sopr-2026-10-05.json).
 
 Their algorithms, weights, live signals and proprietary history are not part of this repository. The free calculator does not call these products or require a subscription.
+
+## Feedback and contributing
+
+[Report a reproducible bug](https://github.com/jianweiweng05/qsx-crypto-risk-planner/issues/new?template=bug_report.yml) · [Suggest an improvement](https://github.com/jianweiweng05/qsx-crypto-risk-planner/issues/new?template=feature_request.yml) · [Contribution guide](CONTRIBUTING.md). Please use synthetic or redacted examples, never account or holding data.
 
 [MIT license](LICENSE) for the calculator code; third-party market data are not included or relicensed. Research and education only.

@@ -23,7 +23,7 @@ function setLanguageLink(){
     if(comparison.symbol!=='BTC')u.searchParams.set('demoAsset',comparison.symbol);
     if(renderedFixed!==70)u.searchParams.set('demoFixed',String(renderedFixed));
   }
-  if(['#dailyAllocation','#replay','#calculator','#advancedTools'].includes(location.hash))u.hash=location.hash;
+  if(['#dailyAllocation','#replay','#calculator','#advancedTools','#importData'].includes(location.hash))u.hash=location.hash;
   link.href=u.href;
 }
 setLanguageLink();
@@ -45,6 +45,7 @@ for(const [id,slot] of [['dailyOverlay','daily_overlay'],['historyOverlay','hist
   url.hash='historical-delivery';
   el(id).href=url.href;
 }
+if(el('scoreNext'))el('scoreNext').href=trackedLink('/score','strategy_score').href;
 const footerOverlay=trackedLink('/tools','product_footer');
 footerOverlay.hash='overlay-subscription';
 if(el('footerOverlay'))el('footerOverlay').href=footerOverlay.href;
@@ -278,8 +279,8 @@ addEventListener('pageshow',event=>{
 });
 function openDestination(){
   const hash=location.hash;
-  if(!['#dailyAllocation','#replay','#calculator','#advancedTools'].includes(hash))return;
-  if(hash==='#calculator'&&el('advancedTools'))el('advancedTools').open=true;
+  if(!['#dailyAllocation','#replay','#calculator','#advancedTools','#importData'].includes(hash))return;
+  if(['#calculator','#advancedTools','#importData'].includes(hash)&&el('advancedTools'))el('advancedTools').open=true;
   const destination=hash==='#calculator'&&replaySection.hidden ? el('advancedTools') : el(hash.slice(1));
   requestAnimationFrame(()=>destination?.scrollIntoView());
 }

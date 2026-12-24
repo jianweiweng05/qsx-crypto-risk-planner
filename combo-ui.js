@@ -17,11 +17,12 @@ function delivery(id, path, slot, anchor){
  const prefix=['score','readme','arranged'].includes(via)?via+'_':'';
  if(hosted)url.search=new URLSearchParams({utm_source:'github',utm_medium:'referral',
    utm_campaign:'crypto_risk_planner',utm_content:prefix+slot});
- url.hash=anchor;
+ if(anchor)url.hash=anchor;
  $(id).href=url.href;
 }
 delivery('comboOverlay','/tools','combo_overlay','historical-delivery');
 delivery('comboDual','/model-portfolios','combo_dual','delivery-sample');
+delivery('comboScore','/score','combo_strategy_score');
 $('dualMetrics').textContent=T(
  'Separate model history · 2024-01-01 to '+policy.end+' · Return '+fmt(sample.dual.return,true)+', max drawdown '+fmt(sample.dual.dd)+', Calmar '+sample.dual.calmar.toFixed(2)+'.',
  '独立模型历史 · 2024-01-01 至 '+policy.end+' · 累计收益 '+fmt(sample.dual.return,true)+'，最大回撤幅度 '+fmt(sample.dual.dd)+'，卡玛 '+sample.dual.calmar.toFixed(2)+'。');

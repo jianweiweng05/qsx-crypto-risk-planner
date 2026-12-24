@@ -1,0 +1,31 @@
+name: Bug report / 问题反馈
+description: Report an incorrect result or a reproducible UI issue (English or 中文)
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Please do not upload private prices, account records, holdings, or credentials. 用合成或脱敏数据复现即可。
+  - type: dropdown
+    id: page
+    attributes:
+      label: Which tool? / 哪个页面？
+      options:
+        - Daily allocation / 今日仓位
+        - Portfolio / 测我的组合
+        - CSV or manual calculator / CSV 或手填
+        - Documentation / 文档
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps / 复现步骤
+      description: Include page language, browser, online or downloaded version, cutoff/date, coin weights or a synthetic CSV, and the steps.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected vs actual / 预期和实际结果
+    validations:
+      required: true
