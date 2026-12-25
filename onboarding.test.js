@@ -46,3 +46,22 @@ test('both language entrypoints expose a direct route for own data and score lin
   assert.match(html,/id="scoreNext" href="https:\/\/www.quantscopex.com\/(?:zh\/)?score"/);
  }
 });
+
+test('feedback links are prominent, direct to the public suggestion form and contain no entered user data',()=>{
+ const url='https://github.com/jianweiweng05/qsx-crypto-risk-planner/issues/new?template=feature_request.yml';
+ for(const file of ['index.html','zh.html','portfolio.html','portfolio.zh.html']){
+  const html=fs.readFileSync(require.resolve('./'+file),'utf8');
+  const header=html.match(/<header class="tool-header">([\s\S]+?)<\/header>/)[0];
+  assert.ok(header.includes('class="feedback-strip"'));
+  assert.ok(header.includes(`href="${url}" rel="noreferrer noopener" target="_blank"`));
+  assert.match(header,/public issue|公开提交/);
+  assert.match(header,/private trading or account data|敏感交易或账户数据/);
+ }
+ for(const file of ['README.md','README.zh-CN.md']){
+  const readme=fs.readFileSync(require.resolve('./'+file),'utf8');
+  assert.ok(readme.split('\n').slice(0,10).some(line=>line.includes(url)));
+ }
+ const template=fs.readFileSync(require.resolve('./.github/ISSUE_TEMPLATE/feature_request.yml'),'utf8');
+ assert.match(template,/This is a public GitHub issue/);
+ assert.match(template,/id: problem/);assert.match(template,/id: improvement/);
+});

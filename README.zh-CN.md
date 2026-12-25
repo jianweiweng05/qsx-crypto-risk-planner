@@ -2,6 +2,8 @@
 
 **免费的加密抗跌风控工具。每天看一眼币和现金各留几成，目标是减少下跌回撤。**
 
+> **欢迎大家提出合理的优化建议。** 无论是风控分析、功能体验、数据或方法问题，都欢迎反馈。[意见与建议 ↗](https://github.com/jianweiweng05/qsx-crypto-risk-planner/issues/new?template=feature_request.yml)（需登录 GitHub；公开提交，请勿填写敏感交易或账户数据）。
+
 ### 三种方式，马上上手
 
 - **[在线使用](https://jianweiweng05.github.io/qsx-crypto-risk-planner/zh.html?via=readme#dailyAllocation)**：看每日免费仓位，不登录、不安装。

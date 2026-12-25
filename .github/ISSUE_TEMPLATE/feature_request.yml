@@ -1,18 +1,24 @@
-name: Improvement / 功能建议
-description: Tell us which workflow is difficult and what would help
+name: Feedback / 意见与建议
+description: Help improve this free tool — practical ideas, questions or experience feedback
 title: "[Idea] "
 body:
+  - type: markdown
+    attributes:
+      value: |
+        We welcome thoughtful ideas for better risk analysis, data, methods, useful features and usability. You can write in English or Chinese.
+        This is a public GitHub issue. Never submit private strategies, holdings, prices, API keys or account details. Use synthetic or redacted examples.
+        欢迎合理的优化、功能和使用体验建议，也可反馈疑问。Issue 为公开信息，请勿填写私人策略、持仓、敏感价格、密钥或账户资料，可用合成或脱敏数据举例。
   - type: textarea
     id: problem
     attributes:
-      label: Problem / 遇到的问题
-      description: What are you trying to do? 可以用中文。
+      label: What should we improve? / 希望改善什么？
+      description: Tell us which part of the tool and why; specific examples are helpful. 可以用中文。
     validations:
       required: true
   - type: textarea
     id: improvement
     attributes:
-      label: Suggested improvement / 建议
-      description: Do not include private strategies, holdings, API keys, or account details.
+      label: Your suggestion and expected result / 建议与预期效果
+      description: Explain what would help; a synthetic or redacted example is optional. 请勿填写敏感交易或账户数据。
     validations:
       required: true

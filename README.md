@@ -2,6 +2,8 @@
 
 **A free crypto drawdown risk tool. See how much of your crypto budget the model would hold, and how much it would leave in cash.**
 
+> **Help improve this free tool.** We welcome practical ideas on risk analysis, usability, data or methodology. [Feedback ↗](https://github.com/jianweiweng05/qsx-crypto-risk-planner/issues/new?template=feature_request.yml) (GitHub sign-in; public issue, no private trading/account data).
+
 ### Start in three ways
 
 - **[Use online now](https://jianweiweng05.github.io/qsx-crypto-risk-planner/?via=readme#dailyAllocation)** — today's free allocation; no account or installation.
